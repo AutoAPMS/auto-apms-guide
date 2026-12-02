@@ -82,6 +82,7 @@
 | [SetParameterIntVec](#setparameterintvec) | `auto_apms_behavior_tree::SetParameterIntVec` | auto_apms_behavior_tree |
 | [SetParameterString](#setparameterstring) | `auto_apms_behavior_tree::SetParameterString` | auto_apms_behavior_tree |
 | [SetParameterStringVec](#setparameterstringvec) | `auto_apms_behavior_tree::SetParameterStringVec` | auto_apms_behavior_tree |
+| [SetParametersFromFile](#setparametersfromfile) | `auto_apms_behavior_tree::SetParametersFromFile` | auto_apms_behavior_tree |
 | [SetTrigger](#settrigger) | `auto_apms_behavior_tree::SetTrigger` | auto_apms_behavior_tree |
 | [StartExecutor](#startexecutor) | `auto_apms_behavior_tree::StartExecutor` | auto_apms_behavior_tree |
 | [TerminateExecutor](#terminateexecutor) | `auto_apms_behavior_tree::TerminateExecutor` | auto_apms_behavior_tree |
@@ -1451,6 +1452,26 @@
 | **node** | `std::string` | ❌ | Name of the targeted ROS 2 node (a blackboard entry must be set before the tree is created). Leave empty to target this executor's node. |
 | **parameter** | `std::string` | ❌ | Name of the parameter to be set. |
 | **value** | `std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >` | ❌ | Value of the parameter to be set. |
+
+### SetParametersFromFile
+
+**Plugin Class:** `auto_apms_behavior_tree::SetParametersFromFile`
+
+**C++ Model:** `auto_apms_behavior_tree::SetParametersFromFile`
+
+**Node Type:** `Action`
+
+**Description:** Sets the parameters that a ROS2 parameter file (read when ticked) holds for a ROS2 node, all at once
+
+#### Input Ports
+
+| Input Name | Type | Default Value | Description |
+| :--- | :---: | :---: | :--- |
+| **allow_empty** | `bool` | false | Succeed if the file has no parameters for the targeted node (else that is a failure, e.g. a misspelled node name). |
+| **file** | `std::string` | ❌ | ROS 2 parameter file (YAML): an absolute path, or 'package://<package>/<path>' relative to the share directory of a package. |
+| **ignore** | `std::string` |  | Names of parameters of the file to leave out, separated by ';' (e.g. 'type' for the file of a ros2_control controller). |
+| **node** | `std::string` | ❌ | Name of the targeted ROS 2 node (a blackboard entry must be set before the tree is created). Leave empty to target this executor's node. |
+| **reload** | `bool` | false | Read the file again at every tick. Otherwise it is read once (when the tree is created or at the first tick) and the values are kept. |
 
 ### SetTrigger
 
