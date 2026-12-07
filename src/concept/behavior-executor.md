@@ -71,7 +71,7 @@ using StartTreeExecutor = auto_apms_interfaces::action::StartTreeExecutor;
 
 **This action allows starting the execution of a specific behavior tree.**
 
-In the request, the user formulates which behavior tree is to be executed by providing `build_request`, or leaves it empty to start a tree that was added before with [`SetBehavior`](#setbehavior). Optionally, `build_handler` may be specified to determine which build handler must be used to interpret `build_request` (If empty, the one that is currently loaded will be used). Depending on the implementation of the build handler, `entry_point` and `node_manifest` may be required for defining the entry point for execution and/or registering the corresponding behavior tree nodes.`build_request`, `entry_point` and `node_manifest` are passed to [`TreeBuildHandler::setBuildRequest`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1TreeBuildHandler.html#ac4c4887fcd65b024a89445009cbe15b4).
+In the request, the user formulates which behavior tree is to be executed by providing `build_request`, or sets `build_handler` to `library` to start a tree that was added before with [`SetBehavior`](#setbehavior). Optionally, `build_handler` may be specified to determine which build handler must be used to interpret `build_request` (If empty, the one that is currently loaded will be used). Depending on the implementation of the build handler, `entry_point` and `node_manifest` may be required for defining the entry point for execution and/or registering the corresponding behavior tree nodes.`build_request`, `entry_point` and `node_manifest` are passed to [`TreeBuildHandler::setBuildRequest`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1TreeBuildHandler.html#ac4c4887fcd65b024a89445009cbe15b4).
 
 Only a single `StartTreeExecutor` goal is allowed to be executed at a time.
 
@@ -79,9 +79,9 @@ Only a single `StartTreeExecutor` goal is allowed to be executed at a time.
 
 | Name | Type | Default | Description |
 | :---: | :---: | :---: | :--- |
-| **build_request** | `std::string` | "" | String that encodes information about which behavior tree to execute. It must be formatted in a suitable way so that the underlying build handler is able to interpret it correctly. The user must be aware of which format is accepted by which build handler and always create appropriate requests. Otherwise, the build handler may throw an error and the action goal will be rejected. If the build handler doesn't implement that level of validation, it's undefined behavior. If empty, the executor starts a tree from its [behavior library](#setbehavior) instead. |
-| **build_handler** | `std::string` | "" | Fully qualified class name of a registered behavior build handler plugin to be used for interpreting `build_request`. If empty, the one that is currently loaded by the executor will be used. May also be `none` for requesting to "unload" the current build handler (This requires derived executors to be able to build the behavior tree without relying on a build handler). |
-| **entry_point** | `std::string` | "" | Single point of entry for execution. With an empty `build_request`, it names the library tree to start (empty: the entry point of the last `SetBehavior` request). This field may be empty if the underlying build handler is able to determine the entry point only through `build_request`. Otherwise, the build handler may use this information appropriately when it is passed to `TreeBuildHandler::setBuildRequest`. The standard build handlers accept a tree name together with [initial blackboard values](../tutorial/deploying-behaviors.md#passing-initial-values-with-the-entry-point). |
+| **build_request** | `std::string` | "" | String that encodes information about which behavior tree to execute. It must be formatted in a suitable way so that the underlying build handler is able to interpret it correctly. The user must be aware of which format is accepted by which build handler and always create appropriate requests. Otherwise, the build handler may throw an error and the action goal will be rejected. If the build handler doesn't implement that level of validation, it's undefined behavior. Must be empty if `build_handler` is `library`. |
+| **build_handler** | `std::string` | "" | Fully qualified class name of a registered behavior build handler plugin to be used for interpreting `build_request`. If empty, the one that is currently loaded by the executor will be used. May be `library` to start a tree from the [behavior library](#setbehavior) instead of building one. May also be `none` for requesting to "unload" the current build handler (This requires derived executors to be able to build the behavior tree without relying on a build handler). |
+| **entry_point** | `std::string` | "" | Single point of entry for execution. With `build_handler` set to `library`, it names the library tree to start (empty: the entry point of the last `SetBehavior` request). This field may be empty if the underlying build handler is able to determine the entry point only through `build_request`. Otherwise, the build handler may use this information appropriately when it is passed to `TreeBuildHandler::setBuildRequest`. The standard build handlers accept a tree name together with [initial blackboard values](../tutorial/deploying-behaviors.md#passing-initial-values-with-the-entry-point). |
 | **node_manifest** | `std::string` | "" | User-defined node manifest (encoded) specifying how to register all of the behavior tree nodes required by `build_request`. This field may be empty if the underlying build handler is able to independently perform the node registration. Otherwise, the build handler may use this information appropriately when it is passed to `TreeBuildHandler::setBuildRequest`. |
 | **attach** | `bool` | `true` | Flag for determining the execution mode. If `true` (attached mode), the action will attach to the execution routine, run for as long as it is alive and return a goal result encapsulating the final status of the executed behavior tree. If `false`, the action will return immediately after the execution has been started allowing the client to do work asynchronously while the behavior tree is being executed. |
 | **clear_blackboard** | `bool` | `true` | Flag for determining whether to clear the executor's global behavior tree blackboard before starting the execution or not. If `true`, all entries from previous executions are removed. Set it to `false` to hand values over from one behavior to the next. |
@@ -144,7 +144,7 @@ using SetBehavior = auto_apms_interfaces::srv::SetBehavior;
 
 **This service adds behavior trees to the executor's behavior library without starting them.**
 
-The executor keeps a library of trees. Each request builds trees with the build handler and merges them into the library, replacing trees with the same name. A later [`StartTreeExecutor`](#starttreeexecutor) goal with an empty `build_request` starts one of them.
+The executor keeps a library of trees. Each request builds trees with the build handler and merges them into the library, replacing trees with the same name. A later [`StartTreeExecutor`](#starttreeexecutor) goal with `build_handler` set to `library` starts one of them. Goals without this alias always use the build handler, even with an empty `build_request`.
 
 ```mermaid
 sequenceDiagram
@@ -153,7 +153,7 @@ sequenceDiagram
     C->>E: SetBehavior (build_request, entry_point)
     E-->>C: success, message
     Note over E: trees stored in the behavior library
-    C->>E: StartTreeExecutor (empty build_request)
+    C->>E: StartTreeExecutor (build_handler: library)
     Note over E: builds and ticks the library tree
 ```
 
@@ -176,9 +176,8 @@ The response holds `success` and `message`, which lists the added trees or says 
 ros2 service call /<executor_name>/set_behavior auto_apms_interfaces/srv/SetBehavior \
   "{build_request: '<build_request>', entry_point: '<TreeName>'}"
 
-# Start a tree from the library (empty build_request)
-ros2 action send_goal /<executor_name>/start auto_apms_interfaces/action/StartTreeExecutor \
-  "{entry_point: '<TreeName>'}"
+# Start a tree from the library
+ros2 behavior send /<executor_name>/start --build-handler library --entry-point <TreeName>
 ```
 
 ```cpp [C++]
