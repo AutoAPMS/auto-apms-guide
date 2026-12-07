@@ -1468,7 +1468,7 @@
 | Input Name | Type | Default Value | Description |
 | :--- | :---: | :---: | :--- |
 | **allow_empty** | `bool` | false | Succeed if the file has no parameters for the targeted node (else that is a failure, e.g. a misspelled node name). |
-| **file** | `std::string` | ❌ | ROS 2 parameter file (YAML): an absolute path, or 'package://<package>/<path>' relative to the share directory of a package. |
+| **file** | `std::string` | ❌ | ROS 2 parameter file (YAML): an absolute path, or `package://<package>/<path>` relative to the share directory of a package. |
 | **ignore** | `std::string` |  | Names of parameters of the file to leave out, separated by ';' (e.g. 'type' for the file of a ros2_control controller). |
 | **node** | `std::string` | ❌ | Name of the targeted ROS 2 node (a blackboard entry must be set before the tree is created). Leave empty to target this executor's node. |
 | **reload** | `bool` | false | Read the file again at every tick. Otherwise it is read once (when the tree is created or at the first tick) and the values are kept. |
