@@ -16,11 +16,11 @@ The behavior executor is represented by the [`TreeExecutorNode`](https://autoapm
 | Class | Adds | Typical use |
 | :--- | :--- | :--- |
 | [`TreeExecutorBase`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1TreeExecutorBase.html) | The execution routine: ticking a tree at a given rate, pausing, halting and terminating it | Executing a `BT::Tree` you created yourself |
-| [`GenericTreeExecutorNode`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1GenericTreeExecutorNode.html) | Build handlers, the [`CommandTreeExecutor`](#commandtreeexecutor) action, [global blackboard](#global-blackboard) and [scripting enum](#scripting-enums) parameters, and the [configuration parameters](#configuration-parameters) | Executors that are started by your own code or by an event your node observes |
+| [`GenericTreeExecutorNode`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1GenericTreeExecutorNode.html) | Build handlers, the [`CommandTreeExecutor`](#commandtreeexecutor) action, the [behavior library](#setbehavior), [global blackboard](#global-blackboard) and [scripting enum](#scripting-enums) parameters, and the [configuration parameters](#configuration-parameters) | Executors that are started by your own code or by an event your node observes |
 | [`ActionBasedTreeExecutorNode<ActionT>`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1ActionBasedTreeExecutorNode.html) | An action server of a type you choose, whose goals start the execution | Executors that are triggered by a domain-specific action, e.g. a `NavigateToPose` goal |
 | [`TreeExecutorNode`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1TreeExecutorNode.html) | The standard [`StartTreeExecutor`](#starttreeexecutor) action | General-purpose deployment of behaviors |
 
-A derived class of `GenericTreeExecutorNode` starts a behavior by calling `startExecution` with a build request, or with a finished `BT::Tree` if it wants to build the tree ahead of time. Two virtual hooks let it adjust every tree the executor builds: `preBuild` is called before the build handler creates the tree (e.g. to register additional nodes or to fill the blackboard), and `postBuild` is called once the tree exists (e.g. to attach loggers). A derived class of `ActionBasedTreeExecutorNode` implements `getTreeConstructorFromGoal` to translate an action goal into a tree and may override `shouldAcceptGoal`, `onAcceptedGoal`, `onExecutionStarted` and `onGoalExecutionTermination`.
+A derived class of `GenericTreeExecutorNode` starts a behavior by calling `startExecution` with a build request, or with a finished `BT::Tree` if it wants to build the tree ahead of time. It can also store trees with `setBehavior` and start them later with `startExecutionFromLibrary` (see [`SetBehavior`](#setbehavior)). Two virtual hooks let it adjust every tree the executor builds: `preBuild` is called before the build handler creates the tree (e.g. to register additional nodes or to fill the blackboard), and `postBuild` is called once the tree exists (e.g. to attach loggers). A derived class of `ActionBasedTreeExecutorNode` implements `getTreeConstructorFromGoal` to translate an action goal into a tree and may override `shouldAcceptGoal`, `onAcceptedGoal`, `onExecutionStarted` and `onGoalExecutionTermination`.
 
 ### Executor Options
 
@@ -35,6 +35,7 @@ auto options = TreeExecutorNodeOptions(rclcpp::NodeOptions())
   .enableCommandAction(false)                       // No CommandTreeExecutor action
   .enableGlobalBlackboardParameters(true, false)    // bb.* parameters only at startup, not at runtime
   .enableScriptingEnumParameters(true, false)       // enum.* parameters only at startup, not at runtime
+  .enableSetBehaviorService(false)                  // No set_behavior service (the library stays usable from C++)
   .setDefaultBuildHandler("auto_apms_behavior_tree::TreeFromResourceBuildHandler");
 ```
 
@@ -55,7 +56,7 @@ The executor can also live inside a ROS 2 node that already exists, for example 
 
 ## ROS 2 Interfaces
 
-`TreeExecutorNode` offers two ROS 2 actions and a service for communicating with it. Custom executors offer the same interfaces, depending on the class they derive from and the [executor options](#executor-options).
+`TreeExecutorNode` offers two ROS 2 actions and two services for communicating with it. Custom executors offer the same interfaces, depending on the class they derive from and the [executor options](#executor-options).
 
 ### StartTreeExecutor
 
@@ -70,7 +71,7 @@ using StartTreeExecutor = auto_apms_interfaces::action::StartTreeExecutor;
 
 **This action allows starting the execution of a specific behavior tree.**
 
-In the request, the user must formulate which behavior tree is to be executed by providing `build_request`. Optionally, `build_handler` may be specified to determine which build handler must be used to interpret `build_request` (If empty, the one that is currently loaded will be used). Depending on the implementation of the build handler, `entry_point` and `node_manifest` may be required for defining the entry point for execution and/or registering the corresponding behavior tree nodes.`build_request`, `entry_point` and `node_manifest` are passed to [`TreeBuildHandler::setBuildRequest`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1TreeBuildHandler.html#ac4c4887fcd65b024a89445009cbe15b4).
+In the request, the user formulates which behavior tree is to be executed by providing `build_request`, or leaves it empty to start a tree that was added before with [`SetBehavior`](#setbehavior). Optionally, `build_handler` may be specified to determine which build handler must be used to interpret `build_request` (If empty, the one that is currently loaded will be used). Depending on the implementation of the build handler, `entry_point` and `node_manifest` may be required for defining the entry point for execution and/or registering the corresponding behavior tree nodes.`build_request`, `entry_point` and `node_manifest` are passed to [`TreeBuildHandler::setBuildRequest`](https://autoapms.github.io/auto-apms/classauto__apms__behavior__tree_1_1TreeBuildHandler.html#ac4c4887fcd65b024a89445009cbe15b4).
 
 Only a single `StartTreeExecutor` goal is allowed to be executed at a time.
 
@@ -78,9 +79,9 @@ Only a single `StartTreeExecutor` goal is allowed to be executed at a time.
 
 | Name | Type | Default | Description |
 | :---: | :---: | :---: | :--- |
-| **build_request** | `std::string` | ❌ | String that encodes information about which behavior tree to execute. It must be formatted in a suitable way so that the underlying build handler is able to interpret it correctly. The user must be aware of which format is accepted by which build handler and always create appropriate requests. Otherwise, the build handler may throw an error and the action goal will be rejected. If the build handler doesn't implement that level of validation, it's undefined behavior. |
+| **build_request** | `std::string` | "" | String that encodes information about which behavior tree to execute. It must be formatted in a suitable way so that the underlying build handler is able to interpret it correctly. The user must be aware of which format is accepted by which build handler and always create appropriate requests. Otherwise, the build handler may throw an error and the action goal will be rejected. If the build handler doesn't implement that level of validation, it's undefined behavior. If empty, the executor starts a tree from its [behavior library](#setbehavior) instead. |
 | **build_handler** | `std::string` | "" | Fully qualified class name of a registered behavior build handler plugin to be used for interpreting `build_request`. If empty, the one that is currently loaded by the executor will be used. May also be `none` for requesting to "unload" the current build handler (This requires derived executors to be able to build the behavior tree without relying on a build handler). |
-| **entry_point** | `std::string` | "" | Single point of entry for execution. This field may be empty if the underlying build handler is able to determine the entry point only through `build_request`. Otherwise, the build handler may use this information appropriately when it is passed to `TreeBuildHandler::setBuildRequest`. The standard build handlers accept a tree name together with [initial blackboard values](../tutorial/deploying-behaviors.md#passing-initial-values-with-the-entry-point). |
+| **entry_point** | `std::string` | "" | Single point of entry for execution. With an empty `build_request`, it names the library tree to start (empty: the entry point of the last `SetBehavior` request). This field may be empty if the underlying build handler is able to determine the entry point only through `build_request`. Otherwise, the build handler may use this information appropriately when it is passed to `TreeBuildHandler::setBuildRequest`. The standard build handlers accept a tree name together with [initial blackboard values](../tutorial/deploying-behaviors.md#passing-initial-values-with-the-entry-point). |
 | **node_manifest** | `std::string` | "" | User-defined node manifest (encoded) specifying how to register all of the behavior tree nodes required by `build_request`. This field may be empty if the underlying build handler is able to independently perform the node registration. Otherwise, the build handler may use this information appropriately when it is passed to `TreeBuildHandler::setBuildRequest`. |
 | **attach** | `bool` | `true` | Flag for determining the execution mode. If `true` (attached mode), the action will attach to the execution routine, run for as long as it is alive and return a goal result encapsulating the final status of the executed behavior tree. If `false`, the action will return immediately after the execution has been started allowing the client to do work asynchronously while the behavior tree is being executed. |
 | **clear_blackboard** | `bool` | `true` | Flag for determining whether to clear the executor's global behavior tree blackboard before starting the execution or not. If `true`, all entries from previous executions are removed. Set it to `false` to hand values over from one behavior to the next. |
@@ -129,6 +130,66 @@ The possible enumeration are defined as constants in the action interface defini
 **C++ Type:** `std_srvs::srv::Trigger`
 
 Removes all entries from the executor's [global blackboard](#global-blackboard) and the corresponding `bb.*` parameters. The request is rejected unless the executor is idle. `ros2 behavior send --clear-blackboard` uses this service.
+
+### SetBehavior
+
+**Service Name:** `<node_name>/set_behavior`
+
+**C++ Type:** `auto_apms_interfaces::srv::SetBehavior`
+
+```cpp
+#include "auto_apms_interfaces/srv/set_behavior.hpp"
+using SetBehavior = auto_apms_interfaces::srv::SetBehavior;
+```
+
+**This service adds behavior trees to the executor's behavior library without starting them.**
+
+The executor keeps a library of trees. Each request builds trees with the build handler and merges them into the library, replacing trees with the same name. A later [`StartTreeExecutor`](#starttreeexecutor) goal with an empty `build_request` starts one of them.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant E as Executor
+    C->>E: SetBehavior (build_request, entry_point)
+    E-->>C: success, message
+    Note over E: trees stored in the behavior library
+    C->>E: StartTreeExecutor (empty build_request)
+    Note over E: builds and ticks the library tree
+```
+
+Before it accepts a request, the executor checks the whole library: all nodes must be registered, every `SubTree` must refer to a tree in the library, and the entry point must name one of its trees. If a check fails, the library stays unchanged and `message` gives the reason. Trees may refer to trees added by earlier requests, so a library can be sent in parts. Requests are also accepted while a tree is executing; the running tree is not affected.
+
+#### Fields {#set-behavior-fields}
+
+| Name | Type | Default | Description |
+| :---: | :---: | :---: | :--- |
+| **build_request** | `std::string` | ❌ | Build request for the trees to add, interpreted by the build handler as for `StartTreeExecutor`. |
+| **build_handler** | `std::string` | "" | Build handler to use. If empty, the one that is currently loaded is used. Loading another one requires `allow_other_build_handlers`. |
+| **entry_point** | `std::string` | "" | Entry point used when `StartTreeExecutor` gives none. If empty, the root tree of `build_request` becomes the entry point. [Initial blackboard values](../tutorial/deploying-behaviors.md#passing-initial-values-with-the-entry-point) in it are applied when the tree starts. |
+| **node_manifest** | `std::string` | "" | Encoded node manifest for the nodes of `build_request`. |
+
+The response holds `success` and `message`, which lists the added trees or says why they were rejected. Blackboard entries that the build handler writes while building are discarded; use the entry point or [global blackboard parameters](#global-blackboard) instead.
+
+::: code-group
+
+```bash [Terminal]
+ros2 service call /<executor_name>/set_behavior auto_apms_interfaces/srv/SetBehavior \
+  "{build_request: '<build_request>', entry_point: '<TreeName>'}"
+
+# Start a tree from the library (empty build_request)
+ros2 action send_goal /<executor_name>/start auto_apms_interfaces/action/StartTreeExecutor \
+  "{entry_point: '<TreeName>'}"
+```
+
+```cpp [C++]
+// Equivalent methods of GenericTreeExecutorNode
+executor.setBehavior("<build_request>", "<TreeName>");
+executor.startExecutionFromLibrary("<TreeName>");
+```
+
+:::
+
+The service is enabled by default. Disable it with `enableSetBehaviorService(false)` or rename it with `setSetBehaviorServiceName(...)` in the [executor options](#executor-options).
 
 ## Behavior Build Handler
 
