@@ -190,6 +190,29 @@ executor.startExecutionFromLibrary("<TreeName>");
 
 The service is enabled by default. Disable it with `enableSetBehaviorService(false)` or rename it with `setSetBehaviorServiceName(...)` in the [executor options](#executor-options).
 
+#### Preloading the Library
+
+The executor can fill its library at startup with installed [behaviors](./fundamentals.md#behavior-definition). List their resource identities in the `behavior_library` parameter. Each behavior is built with its own default build handler, so the build handler the executor loads stays the same. The entry point of the last behavior becomes the default entry point. If a behavior can't be added, the executor doesn't start.
+
+::: code-group
+
+```bash [Terminal]
+ros2 run auto_apms_behavior_tree tree_executor --ros-args \
+  -p 'behavior_library:=["<category>/<package>::<alias>", "..."]'
+
+ros2 behavior send /tree_executor/start --build-handler library --entry-point <TreeName>
+```
+
+```cpp [C++]
+// Default for the behavior_library parameter
+TreeExecutorNodeOptions(ros_node_options).setDefaultBehaviorLibrary({"<category>/<package>::<alias>"});
+
+// Or add a behavior later
+executor.setBehavior(core::BehaviorResource("<category>/<package>::<alias>"));
+```
+
+:::
+
 ## Behavior Build Handler
 
 AutoAPMS introduces the concept of so-called behavior build handlers which allows the user to write C++ algorithms for creating behavior trees according to certain rules. Typically, a behavior build handler is compatible with a specific behavior category. This association is usually made when [registering behaviors](../reference/cmake.md#register-behavior) in CMake. However, it is also possible to overrule the default configuration at runtime.
@@ -312,6 +335,7 @@ build_handler_exclude_packages: '{}'
 node_exclude_packages: '{}'
 groot2_port: -1.0
 state_change_logger: false
+behavior_library: '{}'
 ```
 
 | Parameter Name | Type | Description |
@@ -325,3 +349,4 @@ state_change_logger: false
 | **node_exclude_packages** | `string_array` (Read only) | List of package names to exclude when searching for behavior tree node plugins. |
 | **groot2_port** | `int` | Server port for the Groot2 publisher. `-1` means that it won't be created. |
 | **state_change_logger** | `bool` | Flag whether to allow the behavior tree state observer to write to rosout. |
+| **behavior_library** | `string_array` (Read only) | Behavior resource identities to [preload into the behavior library](#preloading-the-library) at startup, in this order. |
