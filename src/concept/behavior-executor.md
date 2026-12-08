@@ -237,12 +237,16 @@ When using AutoAPMS's behavior executor, **`setBuildRequest` is always invoked b
 
 This architecture offers great flexibility because it allows the user to not just define arbitrary build requests, but also arbitrary interpretation rules. The only limitation is that the build request must be serializable (i.e. representable by a string).
 
-::: tip Build handlers create trees, nothing else
-A build handler is a small program for creating trees. Only the build handler selected with the `build_handler` parameter persists in the executor: it is loaded at startup or when the parameter changes. Any other build handler, named in a `StartTreeExecutor` goal, a [`SetBehavior`](#setbehavior) request or `preload_behaviors`, is created shortly before the build and destroyed as soon as the tree is built.
+### Lifetime
 
-The persistent build handler may offer build specific topics or services on the executor's node. Still, a tree should contain all the memory it needs during execution and never refer to data or objects owned by a build handler. Pass information to the tree through the tree document (e.g. node ports) or the [global blackboard](#global-blackboard).
+A build handler is a small program for creating trees. Only the build handler selected with the `build_handler` parameter persists in the executor: it is loaded at startup or when the parameter changes, and it may offer build specific topics or services on the executor's node. Any other build handler, named in a `StartTreeExecutor` goal, a [`SetBehavior`](#setbehavior) request or `preload_behaviors`, is created shortly before the build and destroyed as soon as the tree is built.
 
-To load a build handler at startup and keep it, set the `build_handler` parameter and set `allow_other_build_handlers` to `false`. The executor then never loads another build handler.
+::: warning Trees hold their own memory
+A tree should contain all the memory it needs during execution and never refer to data or objects owned by a build handler, not even the persistent one. Pass information to the tree through the tree document (e.g. node ports) or the [global blackboard](#global-blackboard).
+:::
+
+::: tip Keep a build handler from startup
+Set the `build_handler` parameter and set `allow_other_build_handlers` to `false`. The executor then loads the build handler at startup and never loads another one.
 :::
 
 ## Global Blackboard
