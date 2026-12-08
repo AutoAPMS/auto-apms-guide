@@ -19,6 +19,8 @@ vcs import < auto-apms-px4/dependencies.repos
 cd .. && colcon build --packages-up-to auto_apms_px4 --symlink-install
 ```
 
+The integration supports ROS 2 Jazzy and Kilted, the distributions supported upstream by PX4.
+
 The flight controller (FMU) must be connected to ROS 2 as described in the [PX4 ROS 2 user guide](https://docs.px4.io/main/en/ros2/user_guide.html), for example through the uXRCE-DDS agent. The same setup works with PX4 SITL.
 
 The repository contains two packages:
