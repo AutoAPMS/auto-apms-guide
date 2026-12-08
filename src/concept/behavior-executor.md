@@ -173,8 +173,10 @@ The response holds `success` and `message`, which lists the added trees or says 
 ::: code-group
 
 ```bash [Terminal]
-ros2 service call /<executor_name>/set_behavior auto_apms_interfaces/srv/SetBehavior \
-  "{build_request: '<build_request>', entry_point: '<TreeName>'}"
+ros2 behavior set /<executor_name>/set_behavior <behavior>
+
+# List the trees in the library
+ros2 param get /<executor_name> behavior_library
 
 # Start a tree from the library
 ros2 behavior send /<executor_name>/start --build-handler library --entry-point <TreeName>
@@ -192,20 +194,22 @@ The service is enabled by default. Disable it with `enableSetBehaviorService(fal
 
 #### Preloading the Library
 
-The executor can fill its library at startup with installed [behaviors](./fundamentals.md#behavior-definition). List their resource identities in the `behavior_library` parameter. Each behavior is built with its own default build handler, so the build handler the executor loads stays the same. The entry point of the last behavior becomes the default entry point. If a behavior can't be added, the executor doesn't start.
+The executor can fill its library at startup with installed [behaviors](./fundamentals.md#behavior-definition). List their resource identities in the `preload_behaviors` parameter. Each behavior is built with its own default build handler, so the build handler the executor loads stays the same. The entry point of the last behavior becomes the default entry point. If a behavior can't be added, the executor doesn't start.
+
+After startup, trees are only added through `set_behavior`. The `behavior_library` parameter always lists the names of the trees in the library; the executor maintains it and rejects attempts to set it.
 
 ::: code-group
 
 ```bash [Terminal]
 ros2 run auto_apms_behavior_tree tree_executor --ros-args \
-  -p 'behavior_library:=["<category>/<package>::<alias>", "..."]'
+  -p 'preload_behaviors:=["<category>/<package>::<alias>", "..."]'
 
 ros2 behavior send /tree_executor/start --build-handler library --entry-point <TreeName>
 ```
 
 ```cpp [C++]
-// Default for the behavior_library parameter
-TreeExecutorNodeOptions(ros_node_options).setDefaultBehaviorLibrary({"<category>/<package>::<alias>"});
+// Default for the preload_behaviors parameter
+TreeExecutorNodeOptions(ros_node_options).setDefaultPreloadBehaviors({"<category>/<package>::<alias>"});
 
 // Or add a behavior later
 executor.setBehavior(core::BehaviorResource("<category>/<package>::<alias>"));
@@ -335,6 +339,7 @@ build_handler_exclude_packages: '{}'
 node_exclude_packages: '{}'
 groot2_port: -1.0
 state_change_logger: false
+preload_behaviors: '{}'
 behavior_library: '{}'
 ```
 
@@ -349,4 +354,5 @@ behavior_library: '{}'
 | **node_exclude_packages** | `string_array` (Read only) | List of package names to exclude when searching for behavior tree node plugins. |
 | **groot2_port** | `int` | Server port for the Groot2 publisher. `-1` means that it won't be created. |
 | **state_change_logger** | `bool` | Flag whether to allow the behavior tree state observer to write to rosout. |
-| **behavior_library** | `string_array` (Read only) | Behavior resource identities to [preload into the behavior library](#preloading-the-library) at startup, in this order. |
+| **preload_behaviors** | `string_array` (Read only) | Behavior resource identities to [preload into the behavior library](#preloading-the-library) at startup, in this order. |
+| **behavior_library** | `string_array` | Names of the trees in the [behavior library](#setbehavior). Maintained by the executor and can't be set. |

@@ -191,6 +191,40 @@ ros2 behavior send /my_executor/start --build-request "custom_request" --build-h
 ros2 behavior send /my_robot/run_mission navigation::explore --executor ""
 ```
 
+### **`ros2 behavior set`**
+
+Add a behavior to the [behavior library](../concept/behavior-executor.md#setbehavior) of a running executor without starting it. Trees with the same names are replaced. Start them later with `ros2 behavior send <action_name> --build-handler library --entry-point <TreeName>`.
+
+**Usage:**
+
+```bash
+ros2 behavior set <service_name> [behavior] [options]
+```
+
+**Arguments:**
+
+- `service_name` - Name of the `SetBehavior` service, e.g. `/my_executor/set_behavior`. Tab completion lists all such services that are currently available.
+- `behavior` - Identity string of the behavior resource to add (optional)
+
+**Options:**
+
+| Option | Description |
+|---|---|
+| `--build-request <string>` | Build request to pass to the build handler (overrides build request associated with `behavior` if given). |
+| `--build-handler <namespace>::<class_name>` | Build handler to use (overrides build handler associated with `behavior` if given). |
+| `--entry-point <string>` | Entry point used when the library is started without one (overrides entry point associated with `behavior` if given). |
+| `--node-manifest <string>` | Node manifest resource for the nodes of the behavior (overrides node manifest associated with `behavior` if given). |
+
+The command prints the added trees, or the reason the executor rejected them and exits with code 1.
+
+**Examples:**
+
+```bash
+# Add a behavior and start it later
+ros2 behavior set /my_executor/set_behavior navigation::explore
+ros2 behavior send /my_executor/start --build-handler library --entry-point Explore
+```
+
 ---
 
 ## **`ros2 behavior node`**
