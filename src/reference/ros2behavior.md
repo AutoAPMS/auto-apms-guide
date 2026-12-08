@@ -28,6 +28,7 @@ ros2 behavior <subcommand> [arguments] [options]
 - [`show`](#ros2-behavior-show) - Show the content of a behavior resource
 - [`run`](#ros2-behavior-run) - Execute a behavior locally
 - [`send`](#ros2-behavior-send) - Send a behavior to a running executor
+- [`set`](#ros2-behavior-set) - Add a behavior to the behavior library of a running executor
 - [`node`](#ros2-behavior-node) - Subcommand for behavior tree node operations
 
 ### **`ros2 behavior list`**
@@ -164,7 +165,7 @@ ros2 behavior send <action_name> [behavior] [options]
 | Option | Description |
 |---|---|
 | `--build-request <string>` | Build request to pass to the build handler (overrides build request associated with `behavior` if given). |
-| `--build-handler <namespace>::<class_name>` | Build handler to load (overrides build handler associated with `behavior` if given). |
+| `--build-handler <namespace>::<class_name>` | Build handler to load (overrides build handler associated with `behavior` if given). Use `library` to start a tree that was added with [`ros2 behavior set`](#ros2-behavior-set); `--entry-point` then names the tree. |
 | `--entry-point <string>` | Entry point to pass to the build handler (overrides entry point associated with `behavior` if given). |
 | `--node-manifest <string>` | Node manifest resource to pass to the build handler (overrides node manifest associated with `behavior` if given). |
 | `-e`, `--executor <string>` | Name of the executor node. The command uses it to apply `--blackboard`, `--tick-rate`, `--groot2-port`, `--state-change-logger` and `--logging` as parameters of that node before sending the goal. If omitted, the name is guessed from `action_name`. Pass an empty string to skip this step, e.g. for executors that don't offer these parameters. |
@@ -190,6 +191,8 @@ ros2 behavior send /my_executor/start --build-request "custom_request" --build-h
 # Send to a custom executor whose node offers none of the standard parameters
 ros2 behavior send /my_robot/run_mission navigation::explore --executor ""
 ```
+
+---
 
 ### **`ros2 behavior set`**
 
