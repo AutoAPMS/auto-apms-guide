@@ -185,10 +185,10 @@ The following nodes allow for interacting with ROS 2 parameters from within a be
 
 ## Using a Suitable Build Handler
 
-To define how the executor builds the behavior tree to be executed, you must tell it which build handler implementation to use. This can be done by in two ways:
+To define how the executor builds the behavior tree to be executed, you must tell it which build handler implementation to use. This can be done in two ways:
 
-- Setting the executor's ROS 2 parameter named `build_handler`.
-- Using the `build_handler` field of a [`StartTreeExecutor`](../concept/behavior-executor.md#starttreeexecutor) action goal.
+- Setting the executor's ROS 2 parameter named `build_handler`. This is the only way to change the executor's build handler.
+- Using the `build_handler` field of a [`StartTreeExecutor`](../concept/behavior-executor.md#starttreeexecutor) action goal or a [`SetBehavior`](../concept/behavior-executor.md#setbehavior) request. The build handler is then used for this request only.
 
 The user is expected to provide a resource identity in order to specify the build handler to be used. Visit [this page](../concept/common-resources.md#behavior-build-handlers) to learn more about build handler resources and the standard implementations we provide.
 
