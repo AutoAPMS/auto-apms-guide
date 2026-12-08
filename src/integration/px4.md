@@ -106,7 +106,7 @@ ros2 behavior run my_package::takeoff_and_land::TakeoffAndLand
 
 :::
 
-`auto_apms_px4` itself registers a very similar tree as `auto_apms_px4::example::TakeoffAndLand`, which you can run right away against a simulated vehicle.
+`auto_apms_px4` itself registers a very similar tree as `auto_apms_px4::example::TakeoffAndLand`, which you can run right away against a simulated vehicle. The same resource also contains `Reposition`, which flies to a local position with vehicle commands only (see [Testing in Simulation](#testing-in-simulation)).
 
 ### Skills
 
@@ -307,7 +307,7 @@ Run it standalone with `ros2 behavior run`, or hand it to the behavior mode exec
 
 ### Testing in Simulation
 
-A smaller version of this flight runs in PX4 SITL with Gazebo. Start the simulated x500 quadcopter from your PX4-Autopilot checkout and the uXRCE-DDS agent in a second terminal:
+A version of this flight runs in PX4 SITL with Gazebo. Start the simulated x500 quadcopter from your PX4-Autopilot checkout and the uXRCE-DDS agent in a second terminal:
 
 ```bash [Terminal]
 make px4_sitl gz_x500
@@ -335,82 +335,84 @@ Do this in simulation only. On a real vehicle the failsafe protects you when the
     ros2 launch auto_apms_px4 skills_launch.py
     ```
 
-2. **Run the behavior.** This tree arms, takes off to PX4's default takeoff altitude, flies a 6 m square at 3 m altitude and lands:
+2. **Fly with the skills.** This tree arms, takes off to PX4's default takeoff altitude, flies to two waypoints at 3 m altitude with `GoToLocal` and lands. `SetArm`, `DoTakeoff` and `DoLanding` are [included](../tutorial/building-behavior-trees.md#including-other-behavior-trees) from `auto_apms_px4::vehicle_command` by their resource identity:
 
     ```bash [Terminal]
     ros2 behavior run --build-handler auto_apms_behavior_tree::TreeFromStringBuildHandler \
       --node-manifest auto_apms_px4::behavior_tree_nodes \
       --build-request '
-    <root BTCPP_format="4" main_tree_to_execute="FlySquare">
+    <root BTCPP_format="4" main_tree_to_execute="FlyWithSkills">
       <include autoapms="auto_apms_px4::vehicle_command::SetArm"/>
       <include autoapms="auto_apms_px4::vehicle_command::DoTakeoff"/>
       <include autoapms="auto_apms_px4::vehicle_command::DoLanding"/>
-      <BehaviorTree ID="FlySquare">
+      <BehaviorTree ID="FlyWithSkills">
         <Sequence>
           <SubTree ID="SetArm"/>
           <SubTree ID="DoTakeoff"/>
           <GoToLocal vector="0;6;-3" max_horizontal_vel="3"/>
           <GoToLocal vector="6;6;-3" max_horizontal_vel="3"/>
-          <GoToLocal vector="6;0;-3" max_horizontal_vel="3"/>
-          <GoToLocal vector="0;0;-3" max_horizontal_vel="3"/>
           <SubTree ID="DoLanding"/>
         </Sequence>
       </BehaviorTree>
     </root>'
     ```
 
-    Add `--state-change-logger` to print every node transition of the tree.
+3. **Fly with vehicle commands only.** The same kind of flight works without the skills. This tree completes the square and returns to the start with the reposition command, and PX4 flies to each waypoint in its own Hold mode. The waypoint logic lives in the tree `Reposition`, which `auto_apms_px4` registers under `auto_apms_px4::example`, so the behavior includes it by its resource identity like the vehicle command trees:
 
-The video shows both steps with Gazebo on the left, the terminal on the bottom right and, above it, what happens behind the scenes: which part of the tree is active, whether it talks to PX4 through vehicle commands or through the `go_to_local` skill, and the arming state, mode and altitude that PX4 reports. Takeoff and landing play at twice the speed, the square at three times the speed.
-
-<!-- markdown-link-check-disable -->
-<video class="autoapms-video" src="/videos/px4_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="PX4 SITL with Gazebo: an x500 quadcopter, the terminal commands and a diagram of the active behavior tree node, the vehicle command topic, the go_to_local skill and the live PX4 arming state, mode and altitude. The tree arms, takes off, flies a square with GoToLocal and lands"></video>
-<!-- markdown-link-check-enable -->
-
-#### Flying the Square With Vehicle Commands Only
-
-The same flight works without the skills. Instead of `GoToLocal`, the tree sends PX4's reposition command with `SendCmdDoReposition`, and PX4 flies to each corner in its own Hold mode. The command takes a global WGS84 position, so the tree stores the position on the ground first and offsets it by each corner with `OffsetGlobalPosition`.
-
-`SendCmdDoReposition` only sends the command and does not wait for arrival. The `Reposition` subtree therefore polls the local position until the vehicle is within 0.5 m of the corner. The `Sleep` in the loop returns `RUNNING`, so the executor keeps processing new position messages between checks.
-
-```bash [Terminal]
-ros2 behavior run --build-handler auto_apms_behavior_tree::TreeFromStringBuildHandler \
-  --node-manifest auto_apms_px4::behavior_tree_nodes \
-  --build-request '
-<root BTCPP_format="4" main_tree_to_execute="FlySquareCommands">
-  <include autoapms="auto_apms_px4::vehicle_command::SetArm"/>
-  <include autoapms="auto_apms_px4::vehicle_command::DoTakeoff"/>
-  <include autoapms="auto_apms_px4::vehicle_command::DoLanding"/>
-  <BehaviorTree ID="Reposition">
-    <Sequence>
-      <OffsetGlobalPosition lat="{home_lat}" lon="{home_lon}" alt="{home_alt}" north="{n}" east="{e}" down="-3"
-                            target_lat="{target_lat}" target_lon="{target_lon}" target_alt="{target_alt}"/>
-      <SendCmdDoReposition latitude="{target_lat}" longitude="{target_lon}" altitude="{target_alt}" ground_speed="3"/>
-      <RetryUntilSuccessful num_attempts="-1">
+    ```bash [Terminal]
+    ros2 behavior run --build-handler auto_apms_behavior_tree::TreeFromStringBuildHandler \
+      --node-manifest auto_apms_px4::behavior_tree_nodes \
+      --build-request '
+    <root BTCPP_format="4" main_tree_to_execute="FlyWithCommands">
+      <include autoapms="auto_apms_px4::vehicle_command::SetArm"/>
+      <include autoapms="auto_apms_px4::vehicle_command::DoTakeoff"/>
+      <include autoapms="auto_apms_px4::vehicle_command::DoLanding"/>
+      <include autoapms="auto_apms_px4::example::Reposition"/>
+      <BehaviorTree ID="FlyWithCommands">
         <Sequence>
-          <Sleep msec="200"/>
-          <GetLocalPosition north="{pos_n}" east="{pos_e}" down="{pos_d}"/>
-          <ScriptCondition code="(pos_n - n) * (pos_n - n) + (pos_e - e) * (pos_e - e) &lt; 0.25"/>
+          <SubTree ID="SetArm"/>
+          <SubTree ID="DoTakeoff"/>
+          <Script code="x := 6; y := 0; z := -3"/>
+          <SubTree ID="Reposition" _autoremap="true"/>
+          <Script code="x := 0; y := 0; z := -3"/>
+          <SubTree ID="Reposition" _autoremap="true"/>
+          <SubTree ID="DoLanding"/>
         </Sequence>
-      </RetryUntilSuccessful>
-    </Sequence>
-  </BehaviorTree>
-  <BehaviorTree ID="FlySquareCommands">
-    <Sequence>
-      <GetGlobalPosition lat="{home_lat}" lon="{home_lon}" alt="{home_alt}"/>
-      <SubTree ID="SetArm"/>
-      <SubTree ID="DoTakeoff"/>
-      <Script code="n := 0; e := 6"/> <SubTree ID="Reposition" _autoremap="true"/>
-      <Script code="n := 6; e := 6"/> <SubTree ID="Reposition" _autoremap="true"/>
-      <Script code="n := 6; e := 0"/> <SubTree ID="Reposition" _autoremap="true"/>
-      <Script code="n := 0; e := 0"/> <SubTree ID="Reposition" _autoremap="true"/>
-      <SubTree ID="DoLanding"/>
-    </Sequence>
-  </BehaviorTree>
-</root>'
+      </BehaviorTree>
+    </root>'
+    ```
+
+Add `--state-change-logger` to `ros2 behavior run` to print every node transition of a tree.
+
+`Reposition` reads the target from the blackboard entries `x`, `y` and `z` (north, east, down in meters, like the `vector` of `GoToLocal`). `_autoremap="true"` shares them with the subtree. `SendCmdDoReposition` expects a global WGS84 position, so the subtree offsets the current global position by the difference between target and current local position with `OffsetGlobalPosition`. The reposition command does not wait for arrival, so the subtree then polls the local position until the vehicle is within 0.5 m. The `Sleep` in that loop returns `RUNNING`, which lets the executor process new position messages between checks:
+
+```xml [auto_apms_px4/behavior/example.xml]
+<BehaviorTree ID="Reposition">
+  <Sequence>
+    <GetLocalPosition north="{pos_n}" east="{pos_e}" down="{pos_d}"/>
+    <GetGlobalPosition lat="{lat}" lon="{lon}" alt="{alt}"/>
+    <Script code="dn := x - pos_n; de := y - pos_e; dd := z - pos_d"/>
+    <OffsetGlobalPosition lat="{lat}" lon="{lon}" alt="{alt}" north="{dn}" east="{de}" down="{dd}"
+                          target_lat="{target_lat}" target_lon="{target_lon}" target_alt="{target_alt}"/>
+    <SendCmdDoReposition latitude="{target_lat}" longitude="{target_lon}" altitude="{target_alt}" ground_speed="3"/>
+    <RetryUntilSuccessful num_attempts="-1">
+      <Sequence>
+        <Sleep msec="200"/>
+        <GetLocalPosition north="{pos_n}" east="{pos_e}" down="{pos_d}"/>
+        <ScriptCondition code="(pos_n - x) * (pos_n - x) + (pos_e - y) * (pos_e - y) &lt; 0.25"/>
+      </Sequence>
+    </RetryUntilSuccessful>
+  </Sequence>
+</BehaviorTree>
 ```
 
-Both versions fly the same square. The skill version is shorter because `GoToLocal` takes local coordinates and finishes only when the goal is reached. The vehicle command version needs no extra process and leaves the vehicle in one of PX4's built-in modes throughout.
+The skill version is shorter because `GoToLocal` takes local coordinates and finishes only when the goal is reached. The vehicle command version needs no extra process and keeps the vehicle in one of PX4's built-in modes throughout.
+
+The video shows steps 2 and 3 with Gazebo on the left, the terminal on the bottom right and, above it, what happens behind the scenes: which part of the tree is active, whether it talks to PX4 through vehicle commands or through the `go_to_local` skill, and the arming state, mode and altitude that PX4 reports. Takeoff and landing play at twice the speed, the waypoints at three times the speed.
+
+<!-- markdown-link-check-disable -->
+<video class="autoapms-video" src="/videos/px4_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="PX4 SITL with Gazebo: an x500 quadcopter, the terminal commands and a diagram of the active behavior tree node, the vehicle command topic, the go_to_local skill and the live PX4 arming state, mode and altitude. A first tree flies two waypoints with the GoToLocal skill and lands; a second tree flies back with the included Reposition tree and vehicle commands only"></video>
+<!-- markdown-link-check-enable -->
 
 ## Behavior Tree Nodes
 
