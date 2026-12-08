@@ -179,7 +179,51 @@ Once the node runs, the mode shows up in the GCS like any other mode, and a beha
 <SubTree ID="SwitchToNamedModeAndWait" mode_name="My Mode"/>
 ```
 
-The [repository README](https://github.com/AutoAPMS/auto-apms-px4#writing-custom-px4-modes) shows the action-driven variant. The skill sources in `auto_apms_px4/src/skill/` are complete examples of it.
+An action-driven mode turns your own guidance into a [skill](#skills). Define a ROS 2 action for goal, feedback and result, derive the mode from `auto_apms_px4::ActionDrivenMode<ActionT>` and pair it with an action server using `ModeProxyActionFactory`. The mode is then activated by sending a goal, for example from a `RosActionNode` in a behavior tree:
+
+```cpp [my_skill.cpp]
+#include "auto_apms_px4/mode.hpp"
+#include "auto_apms_px4/mode_proxy_action.hpp"
+#include "my_pkg_interfaces/action/my_skill.hpp"
+
+namespace my_pkg
+{
+
+using MySkillAction = my_pkg_interfaces::action::MySkill;
+
+class MySkillMode : public auto_apms_px4::ActionDrivenMode<MySkillAction>
+{
+public:
+  MySkillMode(
+    rclcpp::Node & node, px4_ros2::ModeBase::Settings settings,
+    std::shared_ptr<ActionContextType> action_context_ptr)
+  : ActionDrivenMode{node, settings, action_context_ptr}
+  {
+    // Create your px4_ros2 setpoint types here
+  }
+
+private:
+  void updateSetpointWithGoal(
+    float dt_s, std::shared_ptr<const Goal> goal_ptr, std::shared_ptr<Feedback> feedback_ptr,
+    std::shared_ptr<Result> result_ptr) final
+  {
+    // Drive the vehicle towards the goal, then call completed(px4_ros2::Result::Success)
+  }
+};
+
+class MySkill : public auto_apms_px4::ModeProxyActionFactory<MySkillAction, MySkillMode>
+{
+public:
+  explicit MySkill(const rclcpp::NodeOptions & options) : ModeProxyActionFactory{"my_skill", options} {}
+};
+
+}  // namespace my_pkg
+
+#include "rclcpp_components/register_node_macro.hpp"
+RCLCPP_COMPONENTS_REGISTER_NODE(my_pkg::MySkill)
+```
+
+`ActionDrivenMode` offers hooks that receive the goal, such as `onActivateWithGoal` and `updateSetpointWithGoal`. The skill sources in `auto_apms_px4/src/skill/` are complete examples of this pattern. Both factories build on `ModeRegistrationHandler` (wait for the FMU, register, announce), which you can also use directly if you want to manage the lifetime of the mode yourself.
 
 ### Behavior Mode Executor
 
@@ -211,6 +255,17 @@ ros2 service call /behavior_mode_executor/set_behavior auto_apms_interfaces/srv/
 # Replace the behavior and start it: the executor requests its mode and waits until PX4 activates it
 ros2 behavior run my_package::takeoff_and_land::TakeoffAndLand --executor /behavior_mode_executor
 ```
+
+The `start` action (`auto_apms_interfaces/action/StartTreeExecutor`) can also be called without the `ros2 behavior` CLI. With `attach: true` (the default) the goal stays open until the behavior ends and returns its result. A detached goal succeeds as soon as PX4 has activated the mode:
+
+```bash [Terminal]
+ros2 action send_goal /behavior_mode_executor/start auto_apms_interfaces/action/StartTreeExecutor \
+  "{build_request: 'my_package::takeoff_and_land::TakeoffAndLand', attach: true}" --feedback
+```
+
+`set_behavior` is rejected while the executor is in charge. Both interfaces accept an optional `build_handler`: a different build handler is used for this behavior only and requires the executor parameter `allow_other_build_handlers`. The executor's own build handler changes only with its `build_handler` parameter.
+
+Unlike a custom mode, the executor's mode is not announced on `registered_modes`, so another behavior tree cannot switch to it by name. The executor is meant for automation that PX4 starts, not for automation that a behavior starts.
 
 While the executor is in charge, the vehicle command nodes send their commands on PX4's mode executor command topic and on behalf of the executor. PX4 therefore attributes a mode switch requested by the behavior to the executor itself, and the executor stays in charge.
 
