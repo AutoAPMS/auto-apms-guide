@@ -319,6 +319,16 @@ MicroXRCEAgent udp4 -p 8888
 
 PX4 refuses to arm without a link to a ground control station, so keep QGroundControl open while you test.
 
+::: tip Arming without a ground control station
+The check comes from the GCS connection loss failsafe. PX4 requires the link only while [`NAV_DLL_ACT`](https://docs.px4.io/main/en/advanced_config/parameter_reference.html#NAV_DLL_ACT) is greater than 0, and the `gz_x500` airframe sets it to 2 (Return). To test without QGroundControl, disable the failsafe in the PX4 shell (`pxh>`):
+
+```bash [Terminal]
+param set NAV_DLL_ACT 0
+```
+
+Do this in simulation only. On a real vehicle the failsafe protects you when the link is lost.
+:::
+
 1. **Start the skills.** The skill container registers `go_to_local` and the other skill modes with PX4:
 
     ```bash [Terminal]
