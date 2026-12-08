@@ -128,10 +128,10 @@ ros2 launch auto_apms_nav2 tb3_simulation_w_generic_bt_navigator_launch.py
     </root>'
     ```
 
-The video shows both steps in RViz at twice the speed:
+The video shows steps 2 and 3 with RViz on the left, the terminal on the bottom right and, above it, what happens behind the scenes: which navigator serves the request, which node the AutoAPMS executor is ticking and which Nav2 server that node calls. Long drives play at three times the speed.
 
 <!-- markdown-link-check-disable -->
-<video class="autoapms-video" src="/videos/nav2_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Nav2 TurtleBot3 simulation in RViz: a navigate_to_pose goal served by the AutoAPMS NavigateToPoseNavigator, then a composed behavior on the generic navigator that plans a path, follows it, spins and waits"></video>
+<video class="autoapms-video" src="/videos/nav2_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Nav2 TurtleBot3 simulation: RViz, the terminal commands and a diagram of the active navigator, behavior tree node and Nav2 server. First a navigate_to_pose goal served by the AutoAPMS NavigateToPoseNavigator, then a composed behavior on the generic navigator that plans a path, follows it, spins and waits"></video>
 <!-- markdown-link-check-enable -->
 
 ### Running Behaviors on the Generic Navigator
