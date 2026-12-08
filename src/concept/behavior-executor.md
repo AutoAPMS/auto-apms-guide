@@ -237,6 +237,12 @@ When using AutoAPMS's behavior executor, **`setBuildRequest` is always invoked b
 
 This architecture offers great flexibility because it allows the user to not just define arbitrary build requests, but also arbitrary interpretation rules. The only limitation is that the build request must be serializable (i.e. representable by a string).
 
+::: tip When build handlers are loaded
+Build handlers are loaded lazily on demand. A build handler named in a `StartTreeExecutor` goal, a [`SetBehavior`](#setbehavior) request or `preload_behaviors` is only created shortly before the build. A goal's build handler then persists as long as its tree and is released when the next tree is built. For `SetBehavior` and preloading, it is released right after building. This way, only the build handlers that are in use occupy memory.
+
+The build handler selected with the `build_handler` parameter is the exception: the executor loads it at startup and keeps it. To make sure that it persists, also set `allow_other_build_handlers` to `false`. The executor then never loads another build handler.
+:::
+
 ## Global Blackboard
 
 BehaviorTree.CPP allows behavior tree nodes to access the top level blackboard by prepending `@` to the respective entry name. This feature is known as the [global blackboard idiom](https://www.behaviortree.dev/docs/tutorial-advanced/tutorial_16_global_blackboard). We expose the global blackboard to the executor's [ROS 2 Parameters](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Parameters.html) so that the user may manipulate entries of the global blackboard remotely.
