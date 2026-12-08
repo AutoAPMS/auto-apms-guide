@@ -209,7 +209,7 @@ ros2 service call /behavior_mode_executor/set_behavior auto_apms_interfaces/srv/
   "{build_request: 'my_package::takeoff_and_land::TakeoffAndLand'}"
 
 # Replace the behavior and start it: the executor requests its mode and waits until PX4 activates it
-ros2 behavior send /behavior_mode_executor/start my_package::takeoff_and_land::TakeoffAndLand
+ros2 behavior run my_package::takeoff_and_land::TakeoffAndLand --executor /behavior_mode_executor
 ```
 
 While the executor is in charge, the vehicle command nodes send their commands on PX4's mode executor command topic and on behalf of the executor. PX4 therefore attributes a mode switch requested by the behavior to the executor itself, and the executor stays in charge.

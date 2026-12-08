@@ -129,7 +129,7 @@ The possible enumeration are defined as constants in the action interface defini
 
 **C++ Type:** `std_srvs::srv::Trigger`
 
-Removes all entries from the executor's [global blackboard](#global-blackboard) and the corresponding `bb.*` parameters. The request is rejected unless the executor is idle. `ros2 behavior send --clear-blackboard` uses this service.
+Removes all entries from the executor's [global blackboard](#global-blackboard) and the corresponding `bb.*` parameters. The request is rejected unless the executor is idle. `ros2 behavior run --executor <executor> --clear-blackboard` uses this service.
 
 ### SetBehavior
 
@@ -179,7 +179,7 @@ ros2 behavior set /<executor_name>/set_behavior <behavior>
 ros2 param get /<executor_name> behavior_library
 
 # Start a tree from the library
-ros2 behavior send /<executor_name>/start --build-handler library --entry-point <TreeName>
+ros2 behavior run --executor /<executor_name> --build-handler library --entry-point <TreeName>
 ```
 
 ```cpp [C++]
@@ -204,7 +204,7 @@ After startup, trees are only added through `set_behavior`. The `behavior_librar
 ros2 run auto_apms_behavior_tree tree_executor --ros-args \
   -p 'preload_behaviors:=["<category>/<package>::<alias>", "..."]'
 
-ros2 behavior send /tree_executor/start --build-handler library --entry-point <TreeName>
+ros2 behavior run --executor /tree_executor --build-handler library --entry-point <TreeName>
 ```
 
 ```cpp [C++]
