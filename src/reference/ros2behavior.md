@@ -26,8 +26,9 @@ ros2 behavior <subcommand> [arguments] [options]
 
 - [`list`](#ros2-behavior-list) - List all available behavior resources
 - [`show`](#ros2-behavior-show) - Show the content of a behavior resource
-- [`run`](#ros2-behavior-run) - Execute a behavior locally
-- [`send`](#ros2-behavior-send) - Send a behavior to a running executor
+- [`run`](#ros2-behavior-run) - Execute a behavior locally or with a running executor
+- [`send`](#ros2-behavior-send) - Send a behavior to a running executor (deprecated, use `run --executor`)
+- [`set`](#ros2-behavior-set) - Add a behavior to the behavior library of a running executor
 - [`node`](#ros2-behavior-node) - Subcommand for behavior tree node operations
 
 ### **`ros2 behavior list`**
@@ -98,7 +99,7 @@ Displays the build request content for the specified behavior resource.
 
 ### **`ros2 behavior run`**
 
-Execute a behavior tree locally in a standalone executor.
+Execute a behavior. By default, the command starts a new executor node for it. With `--executor` or `--start-action`, a running executor executes the behavior instead.
 
 **Usage:**
 
@@ -115,7 +116,7 @@ ros2 behavior run [behavior] [options]
 | Option | Description |
 |---|---|
 | `--build-request <string>` | Build request to pass to the build handler (overrides build request associated with `behavior` if given). |
-| `--build-handler <namespace>::<class_name>` | Build handler to load (overrides build handler associated with `behavior` if given). |
+| `--build-handler <namespace>::<class_name>` | Build handler to use (overrides build handler associated with `behavior` if given). A running executor uses it for this behavior only. Use `library` to start a tree that was added with [`ros2 behavior set`](#ros2-behavior-set); `--entry-point` then names the tree. |
 | `--entry-point <string>` | Entry point to pass to the build handler (overrides entry point associated with `behavior` if given). |
 | `--node-manifest <string>` | Node manifest resource to pass to the build handler (overrides node manifest associated with `behavior` if given). |
 | `--blackboard [key:=value ...]` | Blackboard variables to pass to the behavior tree. |
@@ -125,6 +126,11 @@ ros2 behavior run [behavior] [options]
 | `--logging <level>` | Set logger level (debug, info, warn, error, fatal). |
 | `-n`, `--namespace <string>` | ROS 2 namespace of the executor node. Relative names used by the behavior, e.g. topics and action servers, resolve against it. |
 | `--node-name <string>` | Name of the executor node (default: `run_behavior`). |
+| `-e`, `--executor <string>` | Name of a running executor node. The command sets its parameters according to `--blackboard`, `--tick-rate`, `--groot2-port`, `--state-change-logger` and `--logging` (unset options keep the current values) and sends the behavior to its `<executor>/start` action. |
+| `--start-action <string>` | `StartTreeExecutor` action of a running executor (default with `--executor`: `<executor>/start`). Without `--executor`, no parameters are set, e.g. for executors that don't offer them. |
+| `--clear-blackboard` | Clear the blackboard of the running executor before execution (requires `--executor`). |
+
+`--namespace` and `--node-name` only apply to a new executor, `--executor` and `--start-action` only to a running one.
 
 **Examples:**
 
@@ -140,11 +146,24 @@ ros2 behavior run --build-request "custom_request" --build-handler custom_namesp
 
 # Run the same behavior for a second robot
 ros2 behavior run navigation::explore --namespace robot2 --node-name explore_executor
+
+# Run a behavior with a running executor
+ros2 behavior run navigation::explore --executor /my_executor --blackboard target_x:=10.0
+
+# Start a tree from the behavior library of a running executor
+ros2 behavior run --executor /my_executor --build-handler library --entry-point Explore
+
+# Use a custom executor whose node offers none of the standard parameters
+ros2 behavior run navigation::explore --start-action /my_robot/run_mission
 ```
 
 ---
 
 ### **`ros2 behavior send`**
+
+::: warning Deprecated
+Use [`ros2 behavior run --executor`](#ros2-behavior-run) instead. `send` still works but prints a warning.
+:::
 
 Send a behavior tree to a running executor and start execution.
 
@@ -164,7 +183,7 @@ ros2 behavior send <action_name> [behavior] [options]
 | Option | Description |
 |---|---|
 | `--build-request <string>` | Build request to pass to the build handler (overrides build request associated with `behavior` if given). |
-| `--build-handler <namespace>::<class_name>` | Build handler to load (overrides build handler associated with `behavior` if given). |
+| `--build-handler <namespace>::<class_name>` | Build handler to load (overrides build handler associated with `behavior` if given). Use `library` to start a tree that was added with [`ros2 behavior set`](#ros2-behavior-set); `--entry-point` then names the tree. |
 | `--entry-point <string>` | Entry point to pass to the build handler (overrides entry point associated with `behavior` if given). |
 | `--node-manifest <string>` | Node manifest resource to pass to the build handler (overrides node manifest associated with `behavior` if given). |
 | `-e`, `--executor <string>` | Name of the executor node. The command uses it to apply `--blackboard`, `--tick-rate`, `--groot2-port`, `--state-change-logger` and `--logging` as parameters of that node before sending the goal. If omitted, the name is guessed from `action_name`. Pass an empty string to skip this step, e.g. for executors that don't offer these parameters. |
@@ -189,6 +208,42 @@ ros2 behavior send /my_executor/start --build-request "custom_request" --build-h
 
 # Send to a custom executor whose node offers none of the standard parameters
 ros2 behavior send /my_robot/run_mission navigation::explore --executor ""
+```
+
+---
+
+### **`ros2 behavior set`**
+
+Add a behavior to the [behavior library](../concept/behavior-executor.md#setbehavior) of a running executor without starting it. Trees with the same names are replaced. Start them later with `ros2 behavior run --executor <executor> --build-handler library --entry-point <TreeName>`.
+
+**Usage:**
+
+```bash
+ros2 behavior set <service_name> [behavior] [options]
+```
+
+**Arguments:**
+
+- `service_name` - Name of the `SetBehavior` service, e.g. `/my_executor/set_behavior`. Tab completion lists all such services that are currently available.
+- `behavior` - Identity string of the behavior resource to add (optional)
+
+**Options:**
+
+| Option | Description |
+|---|---|
+| `--build-request <string>` | Build request to pass to the build handler (overrides build request associated with `behavior` if given). |
+| `--build-handler <namespace>::<class_name>` | Build handler to use (overrides build handler associated with `behavior` if given). |
+| `--entry-point <string>` | Entry point used when the library is started without one (overrides entry point associated with `behavior` if given). |
+| `--node-manifest <string>` | Node manifest resource for the nodes of the behavior (overrides node manifest associated with `behavior` if given). |
+
+The command prints the added trees, or the reason the executor rejected them and exits with code 1.
+
+**Examples:**
+
+```bash
+# Add a behavior and start it later
+ros2 behavior set /my_executor/set_behavior navigation::explore
+ros2 behavior run --executor /my_executor --build-handler library --entry-point Explore
 ```
 
 ---
