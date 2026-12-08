@@ -164,7 +164,7 @@ Before it accepts a request, the executor checks the whole library: all nodes mu
 | Name | Type | Default | Description |
 | :---: | :---: | :---: | :--- |
 | **build_request** | `std::string` | ❌ | Build request for the trees to add, interpreted by the build handler as for `StartTreeExecutor`. |
-| **build_handler** | `std::string` | "" | Build handler to use. If empty, the one that is currently loaded is used. Loading another one requires `allow_other_build_handlers`. |
+| **build_handler** | `std::string` | "" | Build handler to use. If empty, the one that is currently loaded is used. Another one builds only this request, so the loaded build handler stays the same; this requires `allow_other_build_handlers`. |
 | **entry_point** | `std::string` | "" | Entry point used when `StartTreeExecutor` gives none. If empty, the root tree of `build_request` becomes the entry point. [Initial blackboard values](../tutorial/deploying-behaviors.md#passing-initial-values-with-the-entry-point) in it are applied when the tree starts. |
 | **node_manifest** | `std::string` | "" | Encoded node manifest for the nodes of `build_request`. |
 
