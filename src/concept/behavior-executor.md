@@ -242,7 +242,7 @@ This architecture offers great flexibility because it allows the user to not jus
 A build handler is a small program for creating trees. Only the build handler selected with the `build_handler` parameter persists in the executor: it is loaded at startup or when the parameter changes, and it may offer build specific topics or services on the executor's node. Any other build handler, named in a `StartTreeExecutor` goal, a [`SetBehavior`](#setbehavior) request or `preload_behaviors`, is created shortly before the build and destroyed as soon as the tree is built.
 
 ::: warning Trees hold their own memory
-A tree should contain all the memory it needs during execution and never refer to data or objects owned by a build handler, not even the persistent one. Pass information to the tree through the tree document (e.g. node ports) or the [global blackboard](#global-blackboard).
+A tree should contain all the memory it needs during execution and never refer to data or objects owned by a build handler, not even the persistent one. Pass information to the tree through the tree document (e.g. node ports) or the [global blackboard](#global-blackboard). To link the tree to memory outside of it, override the executor's `preBuild` or `postBuild` hooks (see [Executor Classes](#executor-classes)).
 :::
 
 ::: tip Keep a build handler from startup
