@@ -67,7 +67,7 @@ AutoAPMS connects to established ROS 2 stacks through dedicated extensions:
 
 - [auto-apms-px4](https://github.com/AutoAPMS/auto-apms-px4): behavior tree nodes and modes for the PX4 Autopilot ([integration guide](../integration/px4.md))
 - [auto_apms_ros2control](https://github.com/AutoAPMS/auto_apms_ros2control): plugins and extensions for ros2_control ([integration guide](../integration/ros2-control.md))
-- [auto_apms_nav2](https://github.com/AutoAPMS/auto_apms_nav2): a Nav2 compliant behavior tree navigator
+- [auto_apms_nav2](https://github.com/AutoAPMS/auto_apms_nav2): navigator plugins and behavior tree nodes for Nav2 ([integration guide](../integration/nav2.md))
 
 Find the full list of repositories, including AutoAPMS Studio and simulation demos, at [github.com/AutoAPMS](https://github.com/AutoAPMS#repositories).
 
