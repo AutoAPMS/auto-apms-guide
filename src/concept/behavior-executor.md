@@ -237,10 +237,12 @@ When using AutoAPMS's behavior executor, **`setBuildRequest` is always invoked b
 
 This architecture offers great flexibility because it allows the user to not just define arbitrary build requests, but also arbitrary interpretation rules. The only limitation is that the build request must be serializable (i.e. representable by a string).
 
-::: tip When build handlers are loaded
-Build handlers are loaded lazily on demand. A build handler named in a `StartTreeExecutor` goal, a [`SetBehavior`](#setbehavior) request or `preload_behaviors` is only created shortly before the build. A goal's build handler then persists as long as its tree and is released when the next tree is built. For `SetBehavior` and preloading, it is released right after building. This way, only the build handlers that are in use occupy memory.
+::: tip Build handlers create trees, nothing else
+A build handler is a small program for creating trees. Only the build handler selected with the `build_handler` parameter persists in the executor: it is loaded at startup or when the parameter changes. Any other build handler, named in a `StartTreeExecutor` goal, a [`SetBehavior`](#setbehavior) request or `preload_behaviors`, is created shortly before the build and destroyed as soon as the tree is built.
 
-The build handler selected with the `build_handler` parameter is the exception: the executor loads it at startup and keeps it. To make sure that it persists, also set `allow_other_build_handlers` to `false`. The executor then never loads another build handler.
+The persistent build handler may offer build specific topics or services on the executor's node. Still, a tree should contain all the memory it needs during execution and never refer to data or objects owned by a build handler. Pass information to the tree through the tree document (e.g. node ports) or the [global blackboard](#global-blackboard).
+
+To load a build handler at startup and keep it, set the `build_handler` parameter and set `allow_other_build_handlers` to `false`. The executor then never loads another build handler.
 :::
 
 ## Global Blackboard
