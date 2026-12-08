@@ -71,6 +71,12 @@ article>.icon {
     border-radius: 12px;
 }
 
+.autoapms-video {
+    width: 100%;
+    border-radius: 12px;
+    margin: 16px 0;
+}
+
 /* Feature cards on the "Why AutoAPMS?" page */
 .autoapms-features {
     display: grid;

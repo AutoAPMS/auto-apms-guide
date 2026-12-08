@@ -79,19 +79,64 @@ Each navigator creates its own executor node:
 
 ## Usage
 
-### Trying It in Simulation
+### Testing in Simulation
 
-The package contains a launch file for Nav2's TurtleBot3 simulation (requires `nav2_bringup` and `nav2_minimal_tb3_sim`). It replaces the `bt_navigator` parameters of `nav2_bringup` with the configuration above:
+The package contains a launch file for Nav2's TurtleBot3 simulation. Install the simulation packages, for example on Jazzy:
 
 ```bash [Terminal]
-ros2 launch auto_apms_nav2 tb3_simulation_w_generic_bt_navigator_launch.py headless:=False
+sudo apt install ros-jazzy-nav2-bringup ros-jazzy-nav2-minimal-tb3-sim
 ```
 
-Set the initial pose in RViz. Goals from the *Nav2 Goal* button now run in the AutoAPMS executor of `NavigateToPoseNavigator`.
+The launch file starts `nav2_bringup`'s TurtleBot3 simulation and replaces the `bt_navigator` parameters with the configuration above. RViz opens by default; Gazebo runs without a window unless you pass `headless:=False`:
+
+```bash [Terminal]
+ros2 launch auto_apms_nav2 tb3_simulation_w_generic_bt_navigator_launch.py
+```
+
+1. **Set the initial pose.** Use *2D Pose Estimate* in RViz, or publish it. The robot starts at (-2.0, -0.5):
+
+    ```bash [Terminal]
+    ros2 topic pub -t 3 /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
+      "{header: {frame_id: map}, pose: {pose: {position: {x: -2.0, y: -0.5}, orientation: {w: 1.0}}}}"
+    ```
+
+    The Navigation 2 panel in RViz switches to *active* once Nav2 is ready.
+
+2. **Send a navigation goal.** Use *Nav2 Goal* in RViz, or send it from the command line. `NavigateToPoseNavigator` serves the goal and runs Nav2's default tree in an AutoAPMS executor:
+
+    ```bash [Terminal]
+    ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
+      "{pose: {header: {frame_id: map}, pose: {position: {x: 1.65, y: 0.55}, orientation: {z: 0.707, w: 0.707}}}}"
+    ```
+
+3. **Run your own behavior.** The generic navigator accepts any behavior. This one plans a path back between the pillars, follows it and looks around. Nav2 nodes accept poses as `stamp;frame;x;y;z;qx;qy;qz;qw`:
+
+    ```bash [Terminal]
+    ros2 behavior run --start-action /auto_apms_generic_behavior_navigator/start \
+      --build-handler auto_apms_behavior_tree::TreeFromStringBuildHandler \
+      --node-manifest auto_apms_nav2::behavior_tree_nodes \
+      --build-request '
+    <root BTCPP_format="4" main_tree_to_execute="GoBackAndLookAround">
+      <BehaviorTree ID="GoBackAndLookAround">
+        <Sequence>
+          <ComputePathToPose goal="0;map;-0.55;-0.55;0;0;0;0;1" path="{path}" planner_id="GridBased"/>
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <Spin spin_dist="3.14"/>
+          <Wait wait_duration="1.0"/>
+        </Sequence>
+      </BehaviorTree>
+    </root>'
+    ```
+
+The video shows both steps in RViz at twice the speed:
+
+<!-- markdown-link-check-disable -->
+<video class="autoapms-video" src="/videos/nav2_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Nav2 TurtleBot3 simulation in RViz: a navigate_to_pose goal served by the AutoAPMS NavigateToPoseNavigator, then a composed behavior on the generic navigator that plans a path, follows it, spins and waits"></video>
+<!-- markdown-link-check-enable -->
 
 ### Running Behaviors on the Generic Navigator
 
-Send a behavior to the generic navigator with [`ros2 behavior run`](../reference/ros2behavior.md#ros2-behavior-run) and `--start-action`. Any tree that uses the node manifest `auto_apms_nav2::behavior_tree_nodes` can call Nav2 nodes:
+Send a behavior to the generic navigator with [`ros2 behavior run`](../reference/ros2behavior.md#ros2-behavior-run) and `--start-action`, as in the simulation above. Any tree that uses the node manifest `auto_apms_nav2::behavior_tree_nodes` can call Nav2 nodes, for example a short spin:
 
 ```bash [Terminal]
 ros2 behavior run --start-action /auto_apms_generic_behavior_navigator/start \
