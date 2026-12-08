@@ -21,8 +21,8 @@ This is the official user guide and documentation for **AutoAPMS**: An *automate
 AutoAPMS is a **heavily extensible** development framework for **behavior-based ROS 2 applications**. It embeds [BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP) into ROS 2 and adds a deliberation layer on top of execution-level stacks such as PX4, ros2_control or Nav2. The core packages are written in C++ and a supplementary Python API exposes high-level features for scripting.
 
 <!-- markdown-link-check-disable -->
-<div class="autoapms-arch">
-  <img src="/images/autoapms_architecture.svg" alt="AutoAPMS architecture: the application sits on AutoAPMS, which connects BehaviorTree.CPP and ROS 2">
+<div class="autoapms-demo">
+  <img src="/images/autoapms_demo.svg" alt="AutoAPMS in short: an online request reaches a build handler plugin, the adapter to the executor, which composes a behavior tree from node plugins and a nested behavior that joins as one block; the executor runs it and the leaves act through ROS 2. First with built-in plugins, then with an application-specific build handler, nodes and nested behavior">
 </div>
 <!-- markdown-link-check-enable -->
 

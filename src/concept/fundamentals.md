@@ -11,11 +11,11 @@ AutoAPMS adopts the behavior tree implementation provided by [BehaviorTree.CPP](
 
 The illustration below should give you an idea of how to apply the framework to your system and how to use it for creating custom applications.
 
-<div align="center">
-
-![AutoAPMS Framework Design](./autoapms-framework-design.svg)
-
+<!-- markdown-link-check-disable -->
+<div class="autoapms-arch">
+  <img src="/images/autoapms_architecture.svg" alt="AutoAPMS architecture: the application sits on AutoAPMS, which connects BehaviorTree.CPP and ROS 2">
 </div>
+<!-- markdown-link-check-enable -->
 
 ## Understanding Behaviors
 
