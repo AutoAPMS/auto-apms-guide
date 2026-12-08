@@ -305,6 +305,58 @@ The following behavior takes off, flies a square at 10 m altitude using the `GoT
 
 Run it standalone with `ros2 behavior run`, or hand it to the behavior mode executor so that the pilot starts it with an RC switch and can take over at any time. The behavior is identical in both cases.
 
+### Testing in Simulation
+
+A smaller version of this flight runs in PX4 SITL with Gazebo. Start the simulated x500 quadcopter from your PX4-Autopilot checkout and the uXRCE-DDS agent in a second terminal:
+
+```bash [Terminal]
+make px4_sitl gz_x500
+```
+
+```bash [Terminal]
+MicroXRCEAgent udp4 -p 8888
+```
+
+PX4 refuses to arm without a link to a ground control station, so keep QGroundControl open while you test.
+
+1. **Start the skills.** The skill container registers `go_to_local` and the other skill modes with PX4:
+
+    ```bash [Terminal]
+    ros2 launch auto_apms_px4 skills_launch.py
+    ```
+
+2. **Run the behavior.** This tree arms, takes off to PX4's default takeoff altitude, flies a 6 m square at 3 m altitude and lands:
+
+    ```bash [Terminal]
+    ros2 behavior run --build-handler auto_apms_behavior_tree::TreeFromStringBuildHandler \
+      --node-manifest auto_apms_px4::behavior_tree_nodes \
+      --build-request '
+    <root BTCPP_format="4" main_tree_to_execute="FlySquare">
+      <include autoapms="auto_apms_px4::vehicle_command::SetArm"/>
+      <include autoapms="auto_apms_px4::vehicle_command::DoTakeoff"/>
+      <include autoapms="auto_apms_px4::vehicle_command::DoLanding"/>
+      <BehaviorTree ID="FlySquare">
+        <Sequence>
+          <SubTree ID="SetArm"/>
+          <SubTree ID="DoTakeoff"/>
+          <GoToLocal vector="0;6;-3" max_horizontal_vel="3"/>
+          <GoToLocal vector="6;6;-3" max_horizontal_vel="3"/>
+          <GoToLocal vector="6;0;-3" max_horizontal_vel="3"/>
+          <GoToLocal vector="0;0;-3" max_horizontal_vel="3"/>
+          <SubTree ID="DoLanding"/>
+        </Sequence>
+      </BehaviorTree>
+    </root>'
+    ```
+
+    Add `--state-change-logger` to print every node transition of the tree.
+
+The video shows both steps with Gazebo on the left, the terminal on the bottom right and, above it, what happens behind the scenes: which part of the tree is active, whether it talks to PX4 through vehicle commands or through the `go_to_local` skill, and the arming state, mode and altitude that PX4 reports. Takeoff and landing play at twice the speed, the square at three times the speed.
+
+<!-- markdown-link-check-disable -->
+<video class="autoapms-video" src="/videos/px4_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="PX4 SITL with Gazebo: an x500 quadcopter, the terminal commands and a diagram of the active behavior tree node, the vehicle command topic, the go_to_local skill and the live PX4 arming state, mode and altitude. The tree arms, takes off, flies a square with GoToLocal and lands"></video>
+<!-- markdown-link-check-enable -->
+
 ## Behavior Tree Nodes
 
 The node manifest `auto_apms_px4::behavior_tree_nodes` registers all nodes of this integration. Pass it to `auto_apms_behavior_tree_register_trees` as shown above, or derive your own registrations from it using the [`parent` field](../concept/common-resources.md#behavior-tree-node-manifests). The [node reference](../reference/behavior-tree-nodes.md#overview-auto-apms-px4) lists all ports.
