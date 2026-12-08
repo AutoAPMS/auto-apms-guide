@@ -23,25 +23,44 @@ The long-term goal is to eventually be able to incorporate existing planning lib
 
 AutoAPMS provides developers of real-time systems with the following key features:
 
-- Convenient resource management using `ament_cmake` and `ament_index`
+<!-- markdown-link-check-disable -->
+<div class="autoapms-features">
+  <div class="autoapms-feature">
+    <img src="/icons/resources.svg" alt="">
+    <div><strong>Resource management</strong><p>Register trees, nodes and behaviors with <code>ament_cmake</code> and find them through the <code>ament_index</code></p></div>
+  </div>
+  <div class="autoapms-feature">
+    <img src="/icons/plugins.svg" alt="">
+    <div><strong>Plugin-based design</strong><p>Extend everything: node plugins, build handlers and custom behavior definitions</p></div>
+  </div>
+  <div class="autoapms-feature">
+    <img src="/icons/builder.svg" alt="">
+    <div><strong>Builder API</strong><p>Create and modify trees in C++, a supplement to BehaviorTree.CPP</p></div>
+  </div>
+  <div class="autoapms-feature">
+    <img src="/icons/manifest.svg" alt="">
+    <div><strong>Node manifests</strong><p>Register ROS 2 node plugins in YAML without writing a line of code</p></div>
+  </div>
+  <div class="autoapms-feature">
+    <img src="/icons/executor.svg" alt="">
+    <div><strong>Behavior executor</strong><p>A flexible, highly configurable engine for running behaviors as ROS 2 actions</p></div>
+  </div>
+  <div class="autoapms-feature">
+    <img src="/icons/cli.svg" alt="">
+    <div><strong><code>ros2 behavior</code></strong><p>Extends the ROS 2 CLI to list, inspect, run, send and set behaviors</p></div>
+  </div>
+  <div class="autoapms-feature">
+    <img src="/icons/studio.svg" alt="">
+    <div><strong>AutoAPMS Studio</strong><p>A <a href="https://github.com/AutoAPMS/auto_apms_studio">web-based editor</a> for designing and deploying behavior trees</p></div>
+  </div>
+  <div class="autoapms-feature">
+    <img src="/icons/docs.svg" alt="">
+    <div><strong>Documentation</strong><p>This user guide and the <a href="https://autoapms.github.io/auto-apms/">API Docs</a></p></div>
+  </div>
+</div>
+<!-- markdown-link-check-enable -->
 
-- Inherently extensible due to plugin-based design
-
-- Flexible and highly configurable behavior execution engine
-
-- Powerful C++ behavior tree builder API (a supplement to BehaviorTree.CPP)
-
-- High-level node manifests for registering node plugins without writing a single line of code
-
-- Support for custom behavior definitions and tree builder algorithms
-
-- `ros2 behavior` command extending the ROS2 CLI for behavior management
-
-- Ready-to-use integrations for [PX4 Autopilot](../integration/px4.md) and [ros2_control](../integration/ros2-control.md)
-
-- Comprehensive user guide and [API Docs](https://autoapms.github.io/auto-apms/)
-
-- Web-based behavior tree editor and deployment tool [AutoAPMS Studio](https://github.com/AutoAPMS/auto_apms_studio)
+Ready-to-use integrations exist for [PX4 Autopilot](../integration/px4.md) and [ros2_control](../integration/ros2-control.md).
 
 These features frame a unified toolset for implementing behavior-based systems and make it significantly more user-friendly and less error prone to design and execute robotic applications.
 

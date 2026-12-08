@@ -18,7 +18,22 @@ Welcome developers, engineers and ROS 2 enthusiasts! 🎉
 
 This is the official user guide and documentation for **AutoAPMS**: An *automated action planning and management system* for ROS 2.
 
-AutoAPMS is a **heavily extensible** development framework for **behavior-based ROS 2 applications**. It provides a **highly modular integration of behavior trees**, implements a **powerful execution engine** and offers **convenient CLI tooling** for deploying behaviors with ease. The core packages are written in C++ and a supplementary Python API exposes high-level features for scripting.
+AutoAPMS is a **heavily extensible** development framework for **behavior-based ROS 2 applications**. It embeds [BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP) into ROS 2 and adds a deliberation layer on top of execution-level stacks such as PX4, ros2_control or Nav2. The core packages are written in C++ and a supplementary Python API exposes high-level features for scripting.
+
+<!-- markdown-link-check-disable -->
+<div class="autoapms-arch">
+  <img src="/images/autoapms_architecture.svg" alt="AutoAPMS architecture: the application sits on AutoAPMS, which connects BehaviorTree.CPP and ROS 2">
+</div>
+<!-- markdown-link-check-enable -->
+
+With AutoAPMS you can:
+
+- **Wrap ROS 2 interfaces as tree nodes**: turn actions, services and topics into reusable node plugins, often with a few lines of YAML instead of C++.
+- **Compose behaviors**: write trees in XML, edit them graphically, or generate them in C++ with the builder API and custom build handlers.
+- **Ship behaviors as resources**: register trees, nodes and behaviors in CMake, install them with your package and look them up by name on any robot.
+- **Execute and control at runtime**: start behaviors through ROS 2 actions, then pause, resume, halt or terminate them, and swap the behavior the executor runs.
+- **Plan missions with contingencies**: combine behaviors into missions that react to contingencies and emergencies with dedicated fallback behaviors.
+- **Script and deploy from anywhere**: use the `ros2 behavior` CLI, the Python API or the web-based [AutoAPMS Studio](https://github.com/AutoAPMS/auto_apms_studio).
 
 ## Explore the Documentation
 
@@ -45,6 +60,16 @@ You want to know more about the features of this framework and how to get starte
 This website hosts the "human-readable" documentation of the project. For all the details regarding the C++ implementation, refer to the [**API Documentation**](https://autoapms.github.io/auto-apms/index.html).
 
 :::
+
+## Ecosystem
+
+AutoAPMS connects to established ROS 2 stacks through dedicated extensions:
+
+- [auto-apms-px4](https://github.com/AutoAPMS/auto-apms-px4): behavior tree nodes and modes for the PX4 Autopilot ([integration guide](../integration/px4.md))
+- [auto_apms_ros2control](https://github.com/AutoAPMS/auto_apms_ros2control): plugins and extensions for ros2_control ([integration guide](../integration/ros2-control.md))
+- [auto_apms_nav2](https://github.com/AutoAPMS/auto_apms_nav2): a Nav2 compliant behavior tree navigator
+
+Find the full list of repositories, including AutoAPMS Studio and simulation demos, at [github.com/AutoAPMS](https://github.com/AutoAPMS#repositories).
 
 ## Related Projects
 
