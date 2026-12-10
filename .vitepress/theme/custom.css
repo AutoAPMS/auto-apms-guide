@@ -59,9 +59,15 @@
     font-weight: 600;
 }
 
-/* Page titles of the guide in the display font */
-.vp-doc h1 {
+/* Page titles and section headings of the guide in the display font */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4 {
     font-family: var(--autoapms-font-display);
+}
+
+.vp-doc h1 {
     font-weight: 700;
     letter-spacing: -0.005em;
 }
