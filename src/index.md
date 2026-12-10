@@ -39,4 +39,8 @@ features:
     link: /introduction/about
     icon: <svg fill="#05b8cf" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" stroke="#05b8cf" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" d="M3,3 L21,3 C22.1045695,3 23,3.8954305 23,5 L23,19 C23,20.1045695 22.1045695,21 21,21 L3,21 C1.8954305,21 1,20.1045695 1,19 L1,5 C1,3.8954305 1.8954305,3 3,3 Z M3,5 L3,19 L21,19 L21,5 L3,5 Z M8.33333333,12 L5.4,9.8 L6.6,8.2 L11.6666667,12 L6.6,15.8 L5.4,14.2 L8.33333333,12 Z M12,16 L12,14 L17,14 L17,16 L12,16 Z"></path> </g></svg>
     details: Integration of convenient behavior-related commands right into the ROS 2 command line interface
+  - title: AutoAPMS Studio
+    link: /tutorial/building-behavior-trees#using-autoapms-studio
+    icon: <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#05b8cf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><circle cx="12" cy="7" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="16" cy="13" r="1.5"/><path d="m11 8.2-2.2 3.4"/><path d="m13 8.2 2.2 3.4"/></svg>
+    details: Design, inspect and deploy behavior trees visually in a web-based editor made for AutoAPMS
 ---

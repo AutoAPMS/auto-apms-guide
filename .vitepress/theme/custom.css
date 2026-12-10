@@ -103,6 +103,13 @@ html.dark:has(.VPHome) {
     box-shadow: 0 12px 32px -16px rgba(5, 184, 207, 0.45);
 }
 
+/* Five feature cards: one row on wide screens instead of four plus one */
+@media (min-width: 960px) {
+    .VPHome .VPFeatures .items:has(> .item:nth-child(5):last-child) > .item {
+        width: calc(100% / 5);
+    }
+}
+
 /* Remove soft background from icon in article component on home page */
 article>.icon {
     background-color: transparent !important;
