@@ -18,10 +18,9 @@ import { withBase } from 'vitepress'
       <p class="eyebrow">Reference architecture</p>
       <h2 class="title">One architecture for autonomy in distributed robotic systems</h2>
       <p class="lead">
-        AutoAPMS makes automated behaviors <strong>easy to build</strong> and <strong>hard to break</strong>. You compose
-        them from reusable node plugins and nested behaviors, registered in YAML and found by name. Every behavior runs
-        as a ROS 2 action that can be paused, halted or terminated, every interface has timeouts, and contingency and
-        emergency handlers take over when something goes wrong.
+        AutoAPMS makes robot behaviors <strong>easy to build</strong> and <strong>hard to break</strong>. You assemble
+        them from reusable building blocks instead of writing everything from scratch, you can pause or stop them at any
+        time, and fallback plans take over when something goes wrong.
       </p>
       <p class="lead">
         Deciding which behavior runs, running it and acting on the robot are separate parts that talk ROS 2, so each
