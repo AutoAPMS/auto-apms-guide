@@ -9,10 +9,12 @@ sidebar: About
 
 # User Guide & Documentation
 
-[![jazzy](https://img.shields.io/ros/v/jazzy/autoapms?&logo=ros&label=jazzy)](https://index.ros.org/r/autoapms/#jazzy)
-[![kilted](https://img.shields.io/ros/v/kilted/autoapms?&logo=ros&label=kilted)](https://index.ros.org/r/autoapms/#kilted)
-[![lyrical](https://img.shields.io/ros/v/lyrical/autoapms?&logo=ros&label=lyrical)](https://index.ros.org/r/autoapms/#lyrical)
-[![rolling](https://img.shields.io/ros/v/rolling/autoapms?&logo=ros&label=rolling)](https://index.ros.org/r/autoapms/#rolling)
+<div class="autoapms-badges">
+  <a href="https://index.ros.org/r/autoapms/#jazzy"><img src="https://img.shields.io/ros/v/jazzy/autoapms?&logo=ros&label=jazzy" alt="jazzy"></a>
+  <a href="https://index.ros.org/r/autoapms/#kilted"><img src="https://img.shields.io/ros/v/kilted/autoapms?&logo=ros&label=kilted" alt="kilted"></a>
+  <a href="https://index.ros.org/r/autoapms/#lyrical"><img src="https://img.shields.io/ros/v/lyrical/autoapms?&logo=ros&label=lyrical" alt="lyrical"></a>
+  <a href="https://index.ros.org/r/autoapms/#rolling"><img src="https://img.shields.io/ros/v/rolling/autoapms?&logo=ros&label=rolling" alt="rolling"></a>
+</div>
 
 Welcome developers, engineers and ROS 2 enthusiasts! 🎉
 

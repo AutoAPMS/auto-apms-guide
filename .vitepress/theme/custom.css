@@ -1,4 +1,7 @@
 :root {
+    /* Display font of the AutoAPMS graphics, self-hosted through @fontsource-variable/oxanium */
+    --autoapms-font-display: 'Oxanium Variable', var(--vp-font-family-base);
+
     --c-primary-brand: #05b8cf;
     --c-secondary-brand: #f02a6c;
 
@@ -31,6 +34,36 @@
     :root {
         --vp-home-hero-image-filter: blur(74px);
     }
+}
+
+/* Display font: brand name, home page headings and words that need weight */
+.VPNavBarTitle .title,
+.VPHero .name,
+.VPHero .text,
+.VPFeature .title {
+    font-family: var(--autoapms-font-display);
+}
+
+.VPNavBarTitle .title {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.VPHero .name,
+.VPHero .text {
+    font-weight: 700;
+    letter-spacing: -0.005em;
+}
+
+.VPFeature .title {
+    font-weight: 600;
+}
+
+/* Inline use in Markdown, e.g. <span class="oxanium">AutoAPMS</span> */
+.oxanium {
+    font-family: var(--autoapms-font-display);
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 /* Remove soft background from icon in article component on home page */
@@ -75,6 +108,25 @@ article>.icon {
     width: 100%;
     border-radius: 12px;
     margin: 16px 0;
+}
+
+/* Version badges on the About page: one wrapped row instead of stacked block images */
+.vp-doc .autoapms-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 20px;
+}
+
+.vp-doc .autoapms-badges a {
+    display: inline-flex;
+    line-height: 0;
+}
+
+.vp-doc .autoapms-badges img {
+    display: inline-block;
+    height: 20px;
+    width: auto;
 }
 
 /* Feature cards on the "Why AutoAPMS?" page */

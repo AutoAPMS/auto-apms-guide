@@ -14,10 +14,10 @@ hero:
     - theme: brand
       text: User Guide
       link: /introduction/about
-    - theme: brand
+    - theme: alt
       text: API Documentation
       link: https://autoapms.github.io/auto-apms
-    - theme: brand
+    - theme: alt
       text: GitHub
       link: https://github.com/AutoAPMS/auto-apms
 
@@ -39,11 +39,3 @@ features:
     icon: <svg fill="#05b8cf" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" stroke="#05b8cf" stroke-width="0.00024000000000000003"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" d="M3,3 L21,3 C22.1045695,3 23,3.8954305 23,5 L23,19 C23,20.1045695 22.1045695,21 21,21 L3,21 C1.8954305,21 1,20.1045695 1,19 L1,5 C1,3.8954305 1.8954305,3 3,3 Z M3,5 L3,19 L21,19 L21,5 L3,5 Z M8.33333333,12 L5.4,9.8 L6.6,8.2 L11.6666667,12 L6.6,15.8 L5.4,14.2 L8.33333333,12 Z M12,16 L12,14 L17,14 L17,16 L12,16 Z"></path> </g></svg>
     details: Integration of convenient behavior-related commands right into the ROS 2 command line interface
 ---
-
-<!-- markdownlint-disable MD041 -->
-
-<br>
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/0039aa09-9448-4102-9eb3-38138a805728" alt="auto-apms-gif">
-</p>
