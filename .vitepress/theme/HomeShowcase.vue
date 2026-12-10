@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
+import GridTurtle from './GridTurtle.vue'
 import SparkleGrid from './SparkleGrid.vue'
 
 // autoapms_demo_stage.svg is autoapms_demo.svg (the README animation) without its background group (card fill, dot
@@ -9,7 +10,7 @@ import SparkleGrid from './SparkleGrid.vue'
 <template>
   <section class="home-showcase">
     <div class="stage" aria-hidden="true">
-      <div class="grid"><SparkleGrid /></div>
+      <div class="grid"><SparkleGrid :density="0.012" /><GridTurtle avoid=".container" /></div>
       <div class="glow glow-pink" />
       <div class="glow glow-cyan" />
       <div class="line line-top" />

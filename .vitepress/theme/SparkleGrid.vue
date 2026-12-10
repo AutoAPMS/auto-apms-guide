@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 // Gently pulsating dots on the points of the 24 px dot grid, in the AutoAPMS colors. The parent sets the size and mask.
 const props = withDefaults(defineProps<{ density?: number; pitch?: number }>(), {
-  density: 0.035, // share of grid points that sparkle
+  density: 0.012, // share of grid points that sparkle
   pitch: 24,
 })
 
