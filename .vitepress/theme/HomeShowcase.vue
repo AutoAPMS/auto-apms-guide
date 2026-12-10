@@ -15,11 +15,12 @@ import { withBase } from 'vitepress'
       <div class="line line-bottom" />
     </div>
     <div class="container">
-      <p class="eyebrow">How it works</p>
-      <h2 class="title">From a request to a running behavior</h2>
+      <p class="eyebrow">Reference architecture</p>
+      <h2 class="title">One architecture for autonomy in distributed robotic systems</h2>
       <p class="lead">
-        A build handler turns each request into a behavior tree made of node plugins and nested behaviors.
-        The executor runs it, and the leaves act through ROS 2.
+        AutoAPMS separates deciding which behavior runs from running it and from acting on the robot. Each part talks
+        ROS 2, so it can run on any machine in the network: a companion computer, a ground station or one of several
+        robots.
       </p>
       <img
         class="animation"
@@ -28,7 +29,25 @@ import { withBase } from 'vitepress'
         height="430"
         alt="AutoAPMS in short: an online request reaches a build handler plugin, the adapter to the executor, which composes a behavior tree from node plugins and a nested behavior that joins as one block; the executor runs it and the leaves act through ROS 2. First with built-in plugins, then with an application-specific build handler, nodes and nested behavior"
       />
+      <ol class="layers">
+        <li class="layer">
+          <span class="layer-tag">Deliberate</span>
+          <h3>Decide what to do</h3>
+          <p>Requests reach build handlers, which choose and compose the behavior for the current situation.</p>
+        </li>
+        <li class="layer">
+          <span class="layer-tag">Sequence</span>
+          <h3>Run the procedure</h3>
+          <p>Behavior executors tick behavior trees and offer them as ROS 2 actions to anyone in the network.</p>
+        </li>
+        <li class="layer">
+          <span class="layer-tag">React</span>
+          <h3>Act on the robot</h3>
+          <p>Node plugins call actions, services and topics, e.g. of PX4, ros2_control or Nav2.</p>
+        </li>
+      </ol>
       <div class="links">
+        <a class="link" :href="withBase('/concept/mission-architecture')">Mission architecture <span>&rarr;</span></a>
         <a class="link" :href="withBase('/concept/fundamentals')">Learn the concepts <span>&rarr;</span></a>
         <a class="link" :href="withBase('/introduction/getting-started')">Get started <span>&rarr;</span></a>
       </div>
@@ -43,7 +62,7 @@ import { withBase } from 'vitepress'
   --stage-bottom: #121a29;
   position: relative;
   isolation: isolate;
-  margin: 24px 0 64px;
+  margin: 32px 0 24px;
   padding: 72px 24px 64px;
   overflow: hidden;
   color: #e6ebf3;
@@ -193,6 +212,74 @@ import { withBase } from 'vitepress'
     max-width: none;
     margin: 28px -20px 0;
   }
+}
+
+/* The three layers of the reference architecture, as on the Mission Architecture page */
+.layers {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 36px auto 0;
+  padding: 0;
+  max-width: 1040px;
+  list-style: none;
+  counter-reset: layer;
+  text-align: left;
+}
+
+@media (min-width: 760px) {
+  .layers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.layer {
+  position: relative;
+  padding: 18px 20px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+  counter-increment: layer;
+}
+
+.layer::after {
+  content: '0' counter(layer);
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-family: var(--autoapms-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.layer-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: var(--autoapms-font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(120deg, #d0488a, #22b6c8);
+}
+
+.layer h3 {
+  margin: 12px 0 0;
+  font-family: var(--autoapms-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: #e6ebf3;
+}
+
+.layer p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #a3aec2;
 }
 
 .links {
