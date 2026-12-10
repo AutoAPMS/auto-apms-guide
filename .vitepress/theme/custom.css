@@ -79,13 +79,14 @@
     letter-spacing: 0.01em;
 }
 
-/* Landing page: room for the backdrop, and in dark mode the navy of the AutoAPMS graphics */
+/* Landing page: room for the backdrop */
 .VPHome {
     position: relative;
     isolation: isolate;
 }
 
-html.dark:has(.VPHome) {
+/* Dark mode on all pages: the navy of the AutoAPMS graphics */
+html.dark {
     --vp-c-bg: #0b0f17;
     --vp-c-bg-alt: #0e131d;
     --vp-c-bg-soft: #121a29;
