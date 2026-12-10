@@ -17,7 +17,7 @@ import SparkleGrid from './SparkleGrid.vue'
       <div class="line line-bottom" />
     </div>
     <div class="fx" aria-hidden="true">
-      <SparkleGrid :density="0.012" :focus="[0.5, 0.55, 0.7, 0.75]" :edge="0.22" />
+      <SparkleGrid :density="0.012" :focus="[0.5, 0.55, 0.7, 0.75]" :edge="0.22" :clear="[0.5, 0.52, 0.4, 0.5]" />
       <GridTurtle avoid=".container" />
     </div>
     <div class="container">

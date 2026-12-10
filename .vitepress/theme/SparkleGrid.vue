@@ -11,8 +11,10 @@ const props = withDefaults(
     focus?: [number, number, number, number]
     // Fade toward the top and bottom over this fraction of the height
     edge?: number
+    // Elliptic area [cx, cy, rx, ry] in fractions of the size that stays free of LEDs, e.g. behind the content
+    clear?: [number, number, number, number]
   }>(),
-  { density: 0.012, pitch: 24, focus: undefined, edge: 0 },
+  { density: 0.012, pitch: 24, focus: undefined, edge: 0, clear: undefined },
 )
 
 interface Sparkle {
@@ -53,6 +55,10 @@ function generate() {
     // Grid dots sit in the middle of each pitch cell (background-position 0 0)
     const x = (idx % cols) * props.pitch + props.pitch / 2
     const y = Math.floor(idx / cols) * props.pitch + props.pitch / 2
+    if (props.clear) {
+      const [cx, cy, rx, ry] = props.clear
+      if (Math.hypot((x / width - cx) / rx, (y / height - cy) / ry) < 1) continue
+    }
     let weight = 1
     if (props.focus) {
       const [cx, cy, rx, ry] = props.focus
@@ -72,7 +78,7 @@ function generate() {
       pattern: Math.random() < 0.3 ? 'led-double' : 'led-single',
       color: COLORS[Math.random() < 0.12 ? 4 : Math.floor(Math.random() * 4)],
       size: 2.6 + Math.random() * 0.8,
-      duration: 2.5 + Math.random() * 5,
+      duration: 7 + Math.random() * 7,
       delay: -Math.random() * 8,
     })
   }
@@ -152,10 +158,10 @@ onBeforeUnmount(() => {
     opacity: 0;
   }
   1.5%,
-  9% {
+  16% {
     opacity: var(--peak);
   }
-  10.5% {
+  18% {
     opacity: 0;
   }
 }
@@ -166,18 +172,18 @@ onBeforeUnmount(() => {
     opacity: 0;
   }
   1%,
-  4% {
+  7% {
     opacity: var(--peak);
   }
-  5%,
-  8% {
+  8.5%,
+  13% {
     opacity: 0;
   }
-  9%,
-  12% {
+  14%,
+  20% {
     opacity: var(--peak);
   }
-  13% {
+  21.5% {
     opacity: 0;
   }
 }
