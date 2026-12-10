@@ -39,6 +39,7 @@ const columns = [
 
 // Funding acknowledgements as in the README of the core repository
 const funders = [
+  { name: 'Technical University of Darmstadt', href: 'https://www.tu-darmstadt.de/', src: '/images/funding/tu_darmstadt.svg', h: 46 },
   { name: 'emergenCITY', href: 'https://www.emergencity.de/', src: '/images/funding/emergencity.svg', h: 30 },
   { name: 'LOEWE', href: 'https://wissenschaft.hessen.de/forschen/forschungsfoerderprogramm-loewe', src: '/images/funding/loewe.svg', h: 34 },
   { name: 'Hessian Drone Competence Centre (HDKZ)', href: 'https://drohnenkompetenzzentrum.org/', src: '/images/funding/hdkz.svg', h: 30 },
