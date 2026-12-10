@@ -15,7 +15,6 @@ import { withBase } from 'vitepress'
       <div class="line line-bottom" />
     </div>
     <div class="container">
-      <p class="eyebrow">Reference architecture</p>
       <h2 class="title">One architecture for autonomy in distributed robotic systems</h2>
       <p class="lead">
         AutoAPMS makes robot behaviors <strong>easy to build</strong> and <strong>hard to break</strong>. You assemble
@@ -157,27 +156,13 @@ import { withBase } from 'vitepress'
   text-align: center;
 }
 
-.eyebrow,
 .title {
   font-family: var(--autoapms-font-display);
 }
 
-.eyebrow {
-  display: inline-block;
-  margin: 0;
-  padding: 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #2fcce0;
-}
 
 .title {
-  margin: 16px 0 0;
+  margin: 0;
   font-size: 30px;
   font-weight: 700;
   line-height: 1.2;
