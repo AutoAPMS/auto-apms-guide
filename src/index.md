@@ -1,6 +1,7 @@
 ---
 # https://vitepress.dev/reference/default-theme-home-page
 layout: home
+footer: false
 titleTemplate: :title - Automated Action Planning and Management System
 
 hero:
