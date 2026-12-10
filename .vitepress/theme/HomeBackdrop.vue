@@ -1,0 +1,77 @@
+<template>
+  <!-- Decoration behind the hero of the landing page: a fading dot grid and two drifting brand-colored lights -->
+  <div class="home-backdrop" aria-hidden="true">
+    <div class="grid" />
+    <div class="light light-pink" />
+    <div class="light light-cyan" />
+  </div>
+</template>
+
+<style scoped>
+.home-backdrop {
+  position: absolute;
+  top: calc(var(--vp-nav-height) * -1);
+  left: 0;
+  right: 0;
+  height: calc(100vh + var(--vp-nav-height));
+  max-height: 1000px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(60, 70, 90, 0.16) 1.2px, transparent 1.6px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 85%);
+}
+
+.dark .grid {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.2px, transparent 1.6px);
+}
+
+.light {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.18;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+.dark .light {
+  opacity: 0.22;
+}
+
+.light-pink {
+  top: -8%;
+  left: -6%;
+  background: #f35388;
+}
+
+.light-cyan {
+  top: 22%;
+  right: -8%;
+  background: #1dcbe2;
+  animation-delay: -9s;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(60px, 40px) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    animation: none;
+  }
+}
+</style>

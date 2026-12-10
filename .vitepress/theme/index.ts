@@ -5,12 +5,16 @@ import 'virtual:group-icons.css'
 import '@fontsource-variable/oxanium'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import './custom.css'
+import HomeBackdrop from './HomeBackdrop.vue'
 import HomeShowcase from './HomeShowcase.vue'
+import PageAccents from './PageAccents.vue'
 
 export default {
     extends: DefaultTheme,
     Layout() {
         return h(DefaultTheme.Layout, null, {
+            'layout-top': () => h(PageAccents),
+            'home-hero-before': () => h(HomeBackdrop),
             'home-features-before': () => h(HomeShowcase)
         })
     },

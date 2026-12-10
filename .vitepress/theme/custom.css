@@ -59,11 +59,42 @@
     font-weight: 600;
 }
 
+/* Page titles of the guide in the display font */
+.vp-doc h1 {
+    font-family: var(--autoapms-font-display);
+    font-weight: 700;
+    letter-spacing: -0.005em;
+}
+
 /* Inline use in Markdown, e.g. <span class="oxanium">AutoAPMS</span> */
 .oxanium {
     font-family: var(--autoapms-font-display);
     font-weight: 600;
     letter-spacing: 0.01em;
+}
+
+/* Landing page: room for the backdrop, and in dark mode the navy of the AutoAPMS graphics */
+.VPHome {
+    position: relative;
+    isolation: isolate;
+}
+
+html.dark:has(.VPHome) {
+    --vp-c-bg: #0b0f17;
+    --vp-c-bg-alt: #0e131d;
+    --vp-c-bg-soft: #121a29;
+    --vp-c-divider: #1f2a3d;
+    --vp-c-gutter: #0b0f17;
+}
+
+.VPHome .VPFeature {
+    border: 1px solid var(--vp-c-divider);
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.VPHome .VPFeature:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px -16px rgba(5, 184, 207, 0.45);
 }
 
 /* Remove soft background from icon in article component on home page */
