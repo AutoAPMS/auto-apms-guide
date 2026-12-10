@@ -40,11 +40,11 @@ const { frontmatter } = useData()
 
 .light {
   position: absolute;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.07;
+  width: 660px;
+  height: 660px;
+  margin: -120px 0 0 -120px;
+  background: radial-gradient(closest-side, var(--c) 0%, transparent 100%);
+  opacity: 0.08;
 }
 
 .dark .light {
@@ -54,12 +54,12 @@ const { frontmatter } = useData()
 .light-pink {
   top: -260px;
   left: 30%;
-  background: #f35388;
+  --c: #f35388;
 }
 
 .light-cyan {
   top: -220px;
   right: -60px;
-  background: #1dcbe2;
+  --c: #1dcbe2;
 }
 </style>

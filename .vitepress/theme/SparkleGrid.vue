@@ -1,17 +1,27 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-// Gently pulsating dots on the points of the 24 px dot grid, in the AutoAPMS colors. The parent sets the size and mask.
-const props = withDefaults(defineProps<{ density?: number; pitch?: number }>(), {
-  density: 0.012, // share of grid points that sparkle
-  pitch: 24,
-})
+// Status-LED-like blinking dots on the points of the 24 px dot grid, in the AutoAPMS colors. The parent sets the size.
+// The fade of the grid is applied per dot (focus, edge) instead of a CSS mask, so the animation stays cheap.
+const props = withDefaults(
+  defineProps<{
+    density?: number
+    pitch?: number
+    // Elliptic focus [cx, cy, rx, ry] in fractions of the size: full brightness inside 30 %, none at the ellipse
+    focus?: [number, number, number, number]
+    // Fade toward the top and bottom over this fraction of the height
+    edge?: number
+  }>(),
+  { density: 0.012, pitch: 24, focus: undefined, edge: 0 },
+)
 
 interface Sparkle {
   x: number
   y: number
   color: string
   size: number
+  peak: number
+  pattern: string
   duration: number
   delay: number
 }
@@ -19,7 +29,9 @@ interface Sparkle {
 const COLORS = ['#f35388', '#2fcce0', '#d0488a', '#22b6c8', '#ffffff']
 const root = ref<HTMLElement>()
 const sparkles = ref<Sparkle[]>([])
+const paused = ref(true)
 let observer: ResizeObserver | undefined
+let visibility: IntersectionObserver | undefined
 let lastSize = ''
 
 function generate() {
@@ -38,13 +50,29 @@ function generate() {
     let idx = Math.floor(Math.random() * cols * rows)
     while (used.has(idx)) idx = (idx + 1) % (cols * rows)
     used.add(idx)
+    // Grid dots sit in the middle of each pitch cell (background-position 0 0)
+    const x = (idx % cols) * props.pitch + props.pitch / 2
+    const y = Math.floor(idx / cols) * props.pitch + props.pitch / 2
+    let weight = 1
+    if (props.focus) {
+      const [cx, cy, rx, ry] = props.focus
+      const d = Math.hypot((x / width - cx) / rx, (y / height - cy) / ry)
+      weight *= Math.min(1, Math.max(0, (1 - d) / 0.7))
+    }
+    if (props.edge > 0) {
+      const v = Math.min(y / height, 1 - y / height) / props.edge
+      weight *= Math.min(1, v)
+    }
+    if (weight < 0.15) continue
     list.push({
-      // Grid dots sit in the middle of each pitch cell (background-position 0 0)
-      x: (idx % cols) * props.pitch + props.pitch / 2,
-      y: Math.floor(idx / cols) * props.pitch + props.pitch / 2,
+      x,
+      y,
+      peak: 0.9 * weight,
+      // Mostly single blinks, some double blinks like a heartbeat LED
+      pattern: Math.random() < 0.3 ? 'led-double' : 'led-single',
       color: COLORS[Math.random() < 0.12 ? 4 : Math.floor(Math.random() * 4)],
-      size: 2.4 + Math.random() * 1.6,
-      duration: 3.5 + Math.random() * 4.5,
+      size: 2.6 + Math.random() * 0.8,
+      duration: 2.5 + Math.random() * 5,
       delay: -Math.random() * 8,
     })
   }
@@ -54,24 +82,33 @@ function generate() {
 onMounted(() => {
   generate()
   observer = new ResizeObserver(() => generate())
-  if (root.value) observer.observe(root.value)
+  // Only animate while on screen
+  visibility = new IntersectionObserver(([entry]) => (paused.value = !entry.isIntersecting))
+  if (root.value) {
+    observer.observe(root.value)
+    visibility.observe(root.value)
+  }
 })
 
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  visibility?.disconnect()
+})
 </script>
 
 <template>
-  <div ref="root" class="sparkle-grid" aria-hidden="true">
+  <div ref="root" class="sparkle-grid" :class="{ paused }" aria-hidden="true">
     <span
       v-for="(s, i) in sparkles"
       :key="i"
-      class="sparkle"
+      :class="['sparkle', s.pattern]"
       :style="{
         left: s.x + 'px',
         top: s.y + 'px',
-        width: s.size + 'px',
-        height: s.size + 'px',
+        width: s.size * 3 + 'px',
+        height: s.size * 3 + 'px',
         '--c': s.color,
+        '--peak': s.peak,
         animationDuration: s.duration + 's',
         animationDelay: s.delay + 's',
       }"
@@ -89,34 +126,66 @@ onBeforeUnmount(() => observer?.disconnect())
 
 .sparkle {
   position: absolute;
-  border-radius: 50%;
-  background: var(--c);
-  box-shadow: 0 0 6px 1px var(--c);
+  background: radial-gradient(closest-side, #ffffff 0%, var(--c) 28%, color-mix(in srgb, var(--c) 35%, transparent) 45%, transparent 100%);
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.5);
-  animation-name: pulse;
-  animation-timing-function: ease-in-out;
+  transform: translate(-50%, -50%);
+  animation-timing-function: linear;
   animation-iteration-count: infinite;
-  will-change: opacity, transform;
 }
 
-@keyframes pulse {
+.led-single {
+  animation-name: led-single;
+}
+
+.led-double {
+  animation-name: led-double;
+}
+
+.paused .sparkle {
+  animation-play-state: paused;
+}
+
+/* Hard switching with a few percent for the LED to light up and die down */
+@keyframes led-single {
   0%,
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5);
   }
-  50% {
-    opacity: 0.85;
-    transform: translate(-50%, -50%) scale(1.15);
+  1.5%,
+  9% {
+    opacity: var(--peak);
+  }
+  10.5% {
+    opacity: 0;
+  }
+}
+
+@keyframes led-double {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  1%,
+  4% {
+    opacity: var(--peak);
+  }
+  5%,
+  8% {
+    opacity: 0;
+  }
+  9%,
+  12% {
+    opacity: var(--peak);
+  }
+  13% {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sparkle {
     animation: none;
-    opacity: 0.35;
-    transform: translate(-50%, -50%);
+    opacity: calc(var(--peak) * 0.4);
   }
 }
 </style>

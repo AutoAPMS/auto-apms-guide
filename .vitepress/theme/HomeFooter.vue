@@ -141,13 +141,13 @@ const resolve = (href: string) => (isExternal(href) ? href : withBase(href))
   z-index: -1;
   top: -240px;
   left: 50%;
-  width: 720px;
-  height: 360px;
+  width: 960px;
+  height: 600px;
   transform: translateX(-50%);
-  border-radius: 50%;
-  background: linear-gradient(90deg, #f35388, #1dcbe2);
-  filter: blur(120px);
-  opacity: 0.08;
+  background:
+    radial-gradient(closest-side at 35% 50%, #f35388 0%, transparent 100%),
+    radial-gradient(closest-side at 65% 50%, #1dcbe2 0%, transparent 100%);
+  opacity: 0.1;
   pointer-events: none;
 }
 

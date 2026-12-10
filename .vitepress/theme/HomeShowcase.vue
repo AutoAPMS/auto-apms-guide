@@ -10,11 +10,15 @@ import SparkleGrid from './SparkleGrid.vue'
 <template>
   <section class="home-showcase">
     <div class="stage" aria-hidden="true">
-      <div class="grid"><SparkleGrid :density="0.012" /><GridTurtle avoid=".container" /></div>
+      <div class="grid" />
       <div class="glow glow-pink" />
       <div class="glow glow-cyan" />
       <div class="line line-top" />
       <div class="line line-bottom" />
+    </div>
+    <div class="fx" aria-hidden="true">
+      <SparkleGrid :density="0.012" :focus="[0.5, 0.55, 0.7, 0.75]" :edge="0.22" />
+      <GridTurtle avoid=".container" />
     </div>
     <div class="container">
       <h2 class="title">One architecture for autonomy in distributed robotic systems</h2>
@@ -99,6 +103,13 @@ import SparkleGrid from './SparkleGrid.vue'
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
 }
 
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 .grid {
   position: absolute;
   inset: 0;
@@ -111,24 +122,23 @@ import SparkleGrid from './SparkleGrid.vue'
 
 .glow {
   position: absolute;
-  width: 46vw;
-  max-width: 640px;
+  width: 60vw;
+  max-width: 840px;
   aspect-ratio: 1;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.22;
+  background: radial-gradient(closest-side, var(--c) 0%, transparent 100%);
+  opacity: 0.24;
 }
 
 .glow-pink {
-  left: -12%;
-  top: 10%;
-  background: #f35388;
+  --c: #f35388;
+  left: -20%;
+  top: 0%;
 }
 
 .glow-cyan {
-  right: -12%;
-  bottom: -10%;
-  background: #1dcbe2;
+  --c: #1dcbe2;
+  right: -20%;
+  bottom: -20%;
 }
 
 .line {
@@ -239,7 +249,6 @@ import SparkleGrid from './SparkleGrid.vue'
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(6px);
   counter-increment: layer;
 }
 

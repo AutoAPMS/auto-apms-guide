@@ -5,7 +5,8 @@ import SparkleGrid from './SparkleGrid.vue'
 <template>
   <!-- Decoration behind the hero of the landing page: a fading dot grid and two drifting brand-colored lights -->
   <div class="home-backdrop" aria-hidden="true">
-    <div class="grid"><SparkleGrid :density="0.01" /></div>
+    <div class="grid" />
+    <SparkleGrid :density="0.01" :focus="[0.5, 0.3, 0.8, 0.7]" />
     <div class="light light-pink" />
     <div class="light light-cyan" />
   </div>
@@ -39,28 +40,28 @@ import SparkleGrid from './SparkleGrid.vue'
 
 .light {
   position: absolute;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.18;
+  width: 760px;
+  height: 760px;
+  margin: -120px 0 0 -120px;
+  background: radial-gradient(closest-side, var(--c) 0%, transparent 100%);
+  opacity: 0.2;
   animation: drift 18s ease-in-out infinite alternate;
 }
 
 .dark .light {
-  opacity: 0.22;
+  opacity: 0.24;
 }
 
 .light-pink {
+  --c: #f35388;
   top: -8%;
   left: -6%;
-  background: #f35388;
 }
 
 .light-cyan {
+  --c: #1dcbe2;
   top: 22%;
   right: -8%;
-  background: #1dcbe2;
   animation-delay: -9s;
 }
 

@@ -18,7 +18,9 @@ const DIRS = [
 const props = defineProps<{ avoid?: string }>()
 
 const root = ref<HTMLElement>()
-const pos = ref({ x: 0, y: 0, angle: 0 })
+// Moved directly in each frame (no Vue re-render): the turtle with a CSS transform, the live pen segment by attributes
+const turtleEl = ref<HTMLElement>()
+const penEl = ref<SVGLineElement>()
 const trail = ref<{ x: number; y: number }[]>([])
 const visible = ref(false)
 
@@ -34,6 +36,8 @@ let progress = 0
 let last = 0
 let frame = 0
 let observer: ResizeObserver | undefined
+let visibility: IntersectionObserver | undefined
+let onScreen = false
 
 const center = (c: number, r: number) => ({ x: c * PITCH + PITCH / 2, y: r * PITCH + PITCH / 2 })
 const inMargin = (c: number) => (c >= 1 && c <= leftMax) || (c >= rightMin && c < cols - 1)
@@ -100,9 +104,25 @@ function step(now: number) {
     chooseDirection()
   }
   const a = center(cell.c, cell.r)
-  const angle = dir * 90
-  pos.value = { x: a.x + DIRS[dir][0] * PITCH * progress, y: a.y + DIRS[dir][1] * PITCH * progress, angle }
+  const x = a.x + DIRS[dir][0] * PITCH * progress
+  const y = a.y + DIRS[dir][1] * PITCH * progress
+  if (turtleEl.value) turtleEl.value.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${dir * 90}deg)`
+  if (penEl.value) {
+    penEl.value.setAttribute('x2', String(x))
+    penEl.value.setAttribute('y2', String(y))
+  }
   frame = requestAnimationFrame(step)
+}
+
+function start() {
+  if (frame || !onScreen) return
+  last = 0
+  frame = requestAnimationFrame(step)
+}
+
+function stop() {
+  cancelAnimationFrame(frame)
+  frame = 0
 }
 
 onMounted(() => {
@@ -110,64 +130,78 @@ onMounted(() => {
   measure()
   chooseDirection()
   observer = new ResizeObserver(measure)
-  if (root.value) observer.observe(root.value)
-  frame = requestAnimationFrame(step)
+  // Only walk while on screen
+  visibility = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting
+    onScreen ? start() : stop()
+  })
+  if (root.value) {
+    observer.observe(root.value)
+    visibility.observe(root.value)
+  }
 })
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(frame)
+  stop()
   observer?.disconnect()
+  visibility?.disconnect()
 })
 </script>
 
 <template>
   <div ref="root" class="grid-turtle" aria-hidden="true">
-    <svg v-if="visible" class="layer">
-      <defs>
-        <linearGradient id="turtle-shell" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#d0488a" />
-          <stop offset="1" stop-color="#22b6c8" />
-        </linearGradient>
-      </defs>
-      <!-- Pen trail: older segments fade out -->
-      <line
-        v-for="(p, i) in trail.slice(1)"
-        :key="i"
-        :x1="trail[i].x"
-        :y1="trail[i].y"
-        :x2="p.x"
-        :y2="p.y"
-        :stroke="i % 2 ? '#2fcce0' : '#f35388'"
-        stroke-width="1.6"
-        stroke-linecap="round"
-        :opacity="((i + 1) / trail.length) * 0.55"
-      />
-      <line
-        v-if="trail.length"
-        :x1="trail[trail.length - 1].x"
-        :y1="trail[trail.length - 1].y"
-        :x2="pos.x"
-        :y2="pos.y"
-        stroke="#2fcce0"
-        stroke-width="1.6"
-        stroke-linecap="round"
-        opacity="0.6"
-      />
-      <!-- The turtle, drawn heading right (0 deg) -->
-      <g :transform="`translate(${pos.x} ${pos.y}) rotate(${pos.angle})`" class="turtle">
-        <g class="legs" fill="#93a1b6">
-          <ellipse class="leg leg-a" cx="3.6" cy="-5.2" rx="2" ry="1.3" />
-          <ellipse class="leg leg-b" cx="3.6" cy="5.2" rx="2" ry="1.3" />
-          <ellipse class="leg leg-b" cx="-3.6" cy="-5.2" rx="2" ry="1.3" />
-          <ellipse class="leg leg-a" cx="-3.6" cy="5.2" rx="2" ry="1.3" />
-        </g>
-        <path d="M -7 0 L -9.5 0" stroke="#93a1b6" stroke-width="1.6" stroke-linecap="round" />
-        <circle cx="8.2" cy="0" r="2.6" fill="#93a1b6" />
-        <ellipse cx="0" cy="0" rx="7" ry="5.6" fill="url(#turtle-shell)" stroke="#0b0f17" stroke-width="1" />
-        <path d="M -3 -3 L 0 -1 L 3 -3 M -3 3 L 0 1 L 3 3 M 0 -1 L 0 1" stroke="#ffffff" stroke-opacity="0.45"
-          stroke-width="0.8" fill="none" />
-      </g>
-    </svg>
+    <template v-if="visible">
+      <svg class="layer">
+        <!-- Pen trail: older segments fade out -->
+        <line
+          v-for="(p, i) in trail.slice(1)"
+          :key="i"
+          :x1="trail[i].x"
+          :y1="trail[i].y"
+          :x2="p.x"
+          :y2="p.y"
+          :stroke="i % 2 ? '#2fcce0' : '#f35388'"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          :opacity="((i + 1) / trail.length) * 0.55"
+        />
+        <line
+          v-if="trail.length"
+          ref="penEl"
+          :x1="trail[trail.length - 1].x"
+          :y1="trail[trail.length - 1].y"
+          :x2="trail[trail.length - 1].x"
+          :y2="trail[trail.length - 1].y"
+          stroke="#2fcce0"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          opacity="0.6"
+        />
+      </svg>
+      <!-- The turtle, drawn heading right (0 deg) around its center -->
+      <div ref="turtleEl" class="turtle">
+        <svg viewBox="-12 -12 24 24" width="24" height="24">
+          <defs>
+            <linearGradient id="turtle-shell" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d0488a" />
+              <stop offset="1" stop-color="#22b6c8" />
+            </linearGradient>
+          </defs>
+          <circle r="11" fill="#2fcce0" opacity="0.12" />
+          <g fill="#93a1b6">
+            <ellipse class="leg leg-a" cx="3.6" cy="-5.2" rx="2" ry="1.3" />
+            <ellipse class="leg leg-b" cx="3.6" cy="5.2" rx="2" ry="1.3" />
+            <ellipse class="leg leg-b" cx="-3.6" cy="-5.2" rx="2" ry="1.3" />
+            <ellipse class="leg leg-a" cx="-3.6" cy="5.2" rx="2" ry="1.3" />
+          </g>
+          <path d="M -7 0 L -9.5 0" stroke="#93a1b6" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="8.2" cy="0" r="2.6" fill="#93a1b6" />
+          <ellipse rx="7" ry="5.6" fill="url(#turtle-shell)" stroke="#0b0f17" stroke-width="1" />
+          <path d="M -3 -3 L 0 -1 L 3 -3 M -3 3 L 0 1 L 3 3 M 0 -1 L 0 1" stroke="#ffffff" stroke-opacity="0.45"
+            stroke-width="0.8" fill="none" />
+        </svg>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -188,7 +222,15 @@ onBeforeUnmount(() => {
 }
 
 .turtle {
-  filter: drop-shadow(0 0 4px rgba(47, 204, 224, 0.45));
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 24px;
+  height: 24px;
+}
+
+.turtle svg {
+  display: block;
 }
 
 /* Paddling legs */
