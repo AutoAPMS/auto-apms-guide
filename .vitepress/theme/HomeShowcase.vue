@@ -216,7 +216,7 @@ import BuildTurtle from './BuildTurtle.vue'
 .layers {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 14px;
+  gap: 20px 28px;
   margin: 36px auto 0;
   padding: 0;
   max-width: 1040px;
@@ -233,18 +233,15 @@ import BuildTurtle from './BuildTurtle.vue'
 
 .layer {
   position: relative;
-  padding: 18px 20px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 6px 12px;
   counter-increment: layer;
 }
 
 .layer::after {
   content: '0' counter(layer);
   position: absolute;
-  top: 14px;
-  right: 18px;
+  top: 4px;
+  right: 12px;
   font-family: var(--autoapms-font-display);
   font-size: 13px;
   font-weight: 600;
