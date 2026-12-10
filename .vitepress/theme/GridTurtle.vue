@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-// Easter egg: a tiny turtle walks along the lines of the 24 px dot grid, turns at grid points like turtlesim and
-// leaves a fading pen trail in the AutoAPMS colors. The parent sets the size and mask.
+// Easter egg: a tiny turtle walks along the lines of the 24 px dot grid and turns at grid points like turtlesim.
+// The parent sets the size.
 const PITCH = 24
 const SPEED = 34 // px per second
-const TRAIL = 16 // grid points kept in the trail
 const DIRS = [
   [1, 0],
   [0, 1],
@@ -18,10 +17,8 @@ const DIRS = [
 const props = defineProps<{ avoid?: string }>()
 
 const root = ref<HTMLElement>()
-// Moved directly in each frame (no Vue re-render): the turtle with a CSS transform, the live pen segment by attributes
+// Moved directly in each frame with a CSS transform (no Vue re-render)
 const turtleEl = ref<HTMLElement>()
-const penEl = ref<SVGLineElement>()
-const trail = ref<{ x: number; y: number }[]>([])
 const visible = ref(false)
 
 let cols = 0
@@ -70,7 +67,6 @@ function measure() {
       c: leftSide ? 1 + Math.floor(Math.random() * leftMax) : rightMin + Math.floor(Math.random() * (cols - 1 - rightMin)),
       r: rowMin + Math.floor(Math.random() * (rowMax - rowMin)),
     }
-    trail.value = [center(cell.c, cell.r)]
     dir = 1
   }
   visible.value = fits
@@ -100,17 +96,12 @@ function step(now: number) {
   while (progress >= 1) {
     progress -= 1
     cell = { c: cell.c + DIRS[dir][0], r: cell.r + DIRS[dir][1] }
-    trail.value = [...trail.value, center(cell.c, cell.r)].slice(-TRAIL)
     chooseDirection()
   }
   const a = center(cell.c, cell.r)
   const x = a.x + DIRS[dir][0] * PITCH * progress
   const y = a.y + DIRS[dir][1] * PITCH * progress
   if (turtleEl.value) turtleEl.value.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${dir * 90}deg)`
-  if (penEl.value) {
-    penEl.value.setAttribute('x2', String(x))
-    penEl.value.setAttribute('y2', String(y))
-  }
   frame = requestAnimationFrame(step)
 }
 
@@ -151,33 +142,6 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="grid-turtle" aria-hidden="true">
     <template v-if="visible">
-      <svg class="layer">
-        <!-- Pen trail: older segments fade out -->
-        <line
-          v-for="(p, i) in trail.slice(1)"
-          :key="i"
-          :x1="trail[i].x"
-          :y1="trail[i].y"
-          :x2="p.x"
-          :y2="p.y"
-          :stroke="i % 2 ? '#2fcce0' : '#f35388'"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          :opacity="((i + 1) / trail.length) * 0.55"
-        />
-        <line
-          v-if="trail.length"
-          ref="penEl"
-          :x1="trail[trail.length - 1].x"
-          :y1="trail[trail.length - 1].y"
-          :x2="trail[trail.length - 1].x"
-          :y2="trail[trail.length - 1].y"
-          stroke="#2fcce0"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          opacity="0.6"
-        />
-      </svg>
       <!-- The turtle, drawn heading right (0 deg) around its center -->
       <div ref="turtleEl" class="turtle">
         <svg viewBox="-12 -12 24 24" width="24" height="24">
@@ -211,14 +175,6 @@ onBeforeUnmount(() => {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-}
-
-.layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 
 .turtle {
