@@ -5,9 +5,8 @@ const { frontmatter } = useData()
 </script>
 
 <template>
-  <!-- A much reduced version of the landing page backdrop for all other pages: faint dot grid and brand lights at the top -->
+  <!-- A much reduced version of the landing page backdrop for all other pages: brand lights at the top -->
   <div v-if="frontmatter.layout !== 'home'" class="page-accents" aria-hidden="true">
-    <div class="grid" />
     <div class="light light-pink" />
     <div class="light light-cyan" />
   </div>
@@ -25,18 +24,7 @@ const { frontmatter } = useData()
   pointer-events: none;
 }
 
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(60, 70, 90, 0.1) 1.1px, transparent 1.5px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 60% 70% at 60% 0%, #000 0%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 60% 0%, #000 0%, transparent 100%);
-}
 
-.dark .grid {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.045) 1.1px, transparent 1.5px);
-}
 
 .light {
   position: absolute;

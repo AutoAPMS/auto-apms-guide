@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
-import GridTurtle from './GridTurtle.vue'
+import BuildTurtle from './BuildTurtle.vue'
 
 // autoapms_demo_stage.svg is autoapms_demo.svg (the README animation) without its background group (card fill, dot
-// grid and edge bar). This section draws that background across the full width, so the animation has no edges.
+// grid and edge bar). This section draws its own background across the full width, so the animation has no edges.
 </script>
 
 <template>
   <section class="home-showcase">
     <div class="stage" aria-hidden="true">
-      <div class="grid" />
       <div class="glow glow-pink" />
       <div class="glow glow-cyan" />
       <div class="line line-top" />
       <div class="line line-bottom" />
     </div>
     <div class="fx" aria-hidden="true">
-      <GridTurtle avoid=".container" />
+      <BuildTurtle avoid=".container" />
     </div>
     <div class="container">
       <h2 class="title">One architecture for autonomy in distributed robotic systems</h2>
@@ -108,22 +107,6 @@ import GridTurtle from './GridTurtle.vue'
   pointer-events: none;
 }
 
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.075) 1.2px, transparent 1.6px);
-  background-size: 24px 24px;
-  background-position: 0 0;
-  /* Only around the edges: clear behind the content, soft toward top and bottom */
-  mask-image:
-    radial-gradient(ellipse 50% 72% at 50% 52%, transparent 58%, #000 100%),
-    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  mask-composite: intersect;
-  -webkit-mask-image:
-    radial-gradient(ellipse 50% 72% at 50% 52%, transparent 58%, #000 100%),
-    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  -webkit-mask-composite: source-in;
-}
 
 .glow {
   position: absolute;

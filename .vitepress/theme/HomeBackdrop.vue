@@ -2,9 +2,8 @@
 </script>
 
 <template>
-  <!-- Decoration behind the hero of the landing page: a fading dot grid and two drifting brand-colored lights -->
+  <!-- Decoration behind the hero of the landing page: two drifting brand-colored lights -->
   <div class="home-backdrop" aria-hidden="true">
-    <div class="grid" />
     <div class="light light-pink" />
     <div class="light light-cyan" />
   </div>
@@ -23,25 +22,7 @@
   pointer-events: none;
 }
 
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(60, 70, 90, 0.16) 1.2px, transparent 1.6px);
-  background-size: 24px 24px;
-  /* Only around the edges: clear behind the hero, fading out toward the bottom */
-  mask-image:
-    radial-gradient(ellipse 50% 62% at 50% 32%, transparent 55%, #000 100%),
-    linear-gradient(180deg, #000 0%, #000 55%, transparent 95%);
-  mask-composite: intersect;
-  -webkit-mask-image:
-    radial-gradient(ellipse 50% 62% at 50% 32%, transparent 55%, #000 100%),
-    linear-gradient(180deg, #000 0%, #000 55%, transparent 95%);
-  -webkit-mask-composite: source-in;
-}
 
-.dark .grid {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.2px, transparent 1.6px);
-}
 
 .light {
   position: absolute;
