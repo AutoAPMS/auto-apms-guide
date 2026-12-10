@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import GridTurtle from './GridTurtle.vue'
-import SparkleGrid from './SparkleGrid.vue'
 
 // autoapms_demo_stage.svg is autoapms_demo.svg (the README animation) without its background group (card fill, dot
 // grid and edge bar). This section draws that background across the full width, so the animation has no edges.
@@ -17,7 +16,6 @@ import SparkleGrid from './SparkleGrid.vue'
       <div class="line line-bottom" />
     </div>
     <div class="fx" aria-hidden="true">
-      <SparkleGrid :density="0.012" :edge="0.22" :clear="[0.5, 0.52, 0.4, 0.5]" />
       <GridTurtle avoid=".container" />
     </div>
     <div class="container">

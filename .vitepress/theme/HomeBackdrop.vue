@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import SparkleGrid from './SparkleGrid.vue'
 </script>
 
 <template>
   <!-- Decoration behind the hero of the landing page: a fading dot grid and two drifting brand-colored lights -->
   <div class="home-backdrop" aria-hidden="true">
     <div class="grid" />
-    <SparkleGrid :density="0.01" :edge="0.15" :clear="[0.5, 0.32, 0.36, 0.3]" />
     <div class="light light-pink" />
     <div class="light light-cyan" />
   </div>
