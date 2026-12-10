@@ -237,19 +237,20 @@ import BuildTurtle from './BuildTurtle.vue'
   counter-increment: layer;
 }
 
-.layer::after {
+.layer::before {
   content: '0' counter(layer);
-  position: absolute;
-  top: 4px;
-  right: 12px;
+  display: inline-block;
+  margin-right: 10px;
+  vertical-align: middle;
   font-family: var(--autoapms-font-display);
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .layer-tag {
   display: inline-block;
+  vertical-align: middle;
   padding: 2px 10px;
   border-radius: 999px;
   font-family: var(--autoapms-font-display);
