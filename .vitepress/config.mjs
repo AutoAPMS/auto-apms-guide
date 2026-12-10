@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 import { withSidebar } from 'vitepress-sidebar';
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
+import { withMermaid } from 'vitepress-plugin-mermaid'
 
 const vitePressSidebarOptions = {
     documentRootPath: 'src',
@@ -120,6 +121,8 @@ const vitePressOptions = {
         },
     },
     vite: {
+        // Pre-bundle Mermaid for the dev server: some of its dependencies are CommonJS
+        optimizeDeps: { include: ['mermaid'] },
         plugins: [
             groupIconVitePlugin({
                 customIcon: {
@@ -139,4 +142,4 @@ const vitePressOptions = {
 }
 
 // https://vitepress.dev/reference/site-config
-export default defineConfig(withSidebar(vitePressOptions, vitePressSidebarOptions))
+export default withMermaid(defineConfig(withSidebar(vitePressOptions, vitePressSidebarOptions)))
