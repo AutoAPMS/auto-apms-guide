@@ -17,7 +17,7 @@ import SparkleGrid from './SparkleGrid.vue'
       <div class="line line-bottom" />
     </div>
     <div class="fx" aria-hidden="true">
-      <SparkleGrid :density="0.012" :focus="[0.5, 0.55, 0.7, 0.75]" :edge="0.22" :clear="[0.5, 0.52, 0.4, 0.5]" />
+      <SparkleGrid :density="0.012" :edge="0.22" :clear="[0.5, 0.52, 0.4, 0.5]" />
       <GridTurtle avoid=".container" />
     </div>
     <div class="container">
@@ -116,8 +116,15 @@ import SparkleGrid from './SparkleGrid.vue'
   background-image: radial-gradient(circle, rgba(255, 255, 255, 0.075) 1.2px, transparent 1.6px);
   background-size: 24px 24px;
   background-position: 0 0;
-  mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 30%, transparent 100%);
+  /* Only around the edges: clear behind the content, soft toward top and bottom */
+  mask-image:
+    radial-gradient(ellipse 50% 72% at 50% 52%, transparent 58%, #000 100%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    radial-gradient(ellipse 50% 72% at 50% 52%, transparent 58%, #000 100%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
 }
 
 .glow {

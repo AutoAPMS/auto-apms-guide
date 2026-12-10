@@ -6,7 +6,7 @@ import SparkleGrid from './SparkleGrid.vue'
   <!-- Decoration behind the hero of the landing page: a fading dot grid and two drifting brand-colored lights -->
   <div class="home-backdrop" aria-hidden="true">
     <div class="grid" />
-    <SparkleGrid :density="0.01" :focus="[0.5, 0.3, 0.8, 0.7]" :clear="[0.5, 0.32, 0.36, 0.3]" />
+    <SparkleGrid :density="0.01" :edge="0.15" :clear="[0.5, 0.32, 0.36, 0.3]" />
     <div class="light light-pink" />
     <div class="light light-cyan" />
   </div>
@@ -30,8 +30,15 @@ import SparkleGrid from './SparkleGrid.vue'
   inset: 0;
   background-image: radial-gradient(circle, rgba(60, 70, 90, 0.16) 1.2px, transparent 1.6px);
   background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 85%);
+  /* Only around the edges: clear behind the hero, fading out toward the bottom */
+  mask-image:
+    radial-gradient(ellipse 50% 62% at 50% 32%, transparent 55%, #000 100%),
+    linear-gradient(180deg, #000 0%, #000 55%, transparent 95%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    radial-gradient(ellipse 50% 62% at 50% 32%, transparent 55%, #000 100%),
+    linear-gradient(180deg, #000 0%, #000 55%, transparent 95%);
+  -webkit-mask-composite: source-in;
 }
 
 .dark .grid {
