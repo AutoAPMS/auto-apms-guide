@@ -18,9 +18,14 @@ import { withBase } from 'vitepress'
       <p class="eyebrow">Reference architecture</p>
       <h2 class="title">One architecture for autonomy in distributed robotic systems</h2>
       <p class="lead">
-        AutoAPMS separates deciding which behavior runs from running it and from acting on the robot. Each part talks
-        ROS 2, so it can run on any machine in the network: a companion computer, a ground station or one of several
-        robots.
+        AutoAPMS makes automated behaviors <strong>easy to build</strong> and <strong>hard to break</strong>. You compose
+        them from reusable node plugins and nested behaviors, registered in YAML and found by name. Every behavior runs
+        as a ROS 2 action that can be paused, halted or terminated, every interface has timeouts, and contingency and
+        emergency handlers take over when something goes wrong.
+      </p>
+      <p class="lead">
+        Deciding which behavior runs, running it and acting on the robot are separate parts that talk ROS 2, so each
+        runs on any machine in the network: a companion computer, a ground station or one of several robots.
       </p>
       <img
         class="animation"
@@ -192,10 +197,19 @@ import { withBase } from 'vitepress'
 
 .lead {
   margin: 14px auto 0;
-  max-width: 640px;
+  max-width: 720px;
   font-size: 16px;
   line-height: 1.65;
   color: #a3aec2;
+}
+
+.lead strong {
+  font-family: var(--autoapms-font-display);
+  font-weight: 700;
+  background: linear-gradient(120deg, #f35388, #2fcce0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .animation {
