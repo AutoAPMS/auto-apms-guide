@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
+import SparkleGrid from './SparkleGrid.vue'
 
 // autoapms_demo_stage.svg is autoapms_demo.svg (the README animation) without its background group (card fill, dot
 // grid and edge bar). This section draws that background across the full width, so the animation has no edges.
@@ -8,7 +9,7 @@ import { withBase } from 'vitepress'
 <template>
   <section class="home-showcase">
     <div class="stage" aria-hidden="true">
-      <div class="grid" />
+      <div class="grid"><SparkleGrid /></div>
       <div class="glow glow-pink" />
       <div class="glow glow-cyan" />
       <div class="line line-top" />
@@ -102,7 +103,7 @@ import { withBase } from 'vitepress'
   inset: 0;
   background-image: radial-gradient(circle, rgba(255, 255, 255, 0.075) 1.2px, transparent 1.6px);
   background-size: 24px 24px;
-  background-position: center;
+  background-position: 0 0;
   mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 30%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 30%, transparent 100%);
 }
