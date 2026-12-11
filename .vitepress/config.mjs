@@ -129,6 +129,8 @@ const vitePressOptions = {
                     // Visit https://icon-sets.iconify.design/ for available icons
                     '.cpp': 'vscode-icons:file-type-cpp2',
                     '.hpp': 'vscode-icons:file-type-cpp2',
+                    // Code group tabs labeled just "C++"
+                    'c++': 'vscode-icons:file-type-cpp2',
                     'cmakelists.txt': 'vscode-icons:file-type-cmake',
                     '.cmake': 'vscode-icons:file-type-cmake',
                     '.xml': 'vscode-icons:file-type-xml',
