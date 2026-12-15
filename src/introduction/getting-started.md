@@ -83,6 +83,44 @@ ros2 behavior run auto_apms_examples::demo::HelloWorld --blackboard name:=Turtle
 
 ![auto-apms-gif](https://github.com/user-attachments/assets/0039aa09-9448-4102-9eb3-38138a805728)
 
+## Try the Integrations
+
+Each integration has a short example that you can run on your machine after installing its package. The integration pages explain every step.
+
+### PX4 Autopilot
+
+Fly an x500 quadcopter in PX4 SITL with Gazebo: a behavior arms it, takes off, flies waypoints with the `GoToLocal` skill and lands. Another one flies back using vehicle commands only.
+
+<!-- markdown-link-check-disable -->
+<video class="autoapms-video" src="/videos/px4_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="PX4 SITL with Gazebo: an x500 quadcopter flies waypoints controlled by AutoAPMS behavior trees"></video>
+<!-- markdown-link-check-enable -->
+
+[Run the PX4 example](../integration/px4.md#testing-in-simulation)
+
+### Nav2
+
+Drive Nav2's TurtleBot3 simulation with AutoAPMS navigators: send a regular `navigate_to_pose` goal, then run your own behavior that plans a path, follows it and looks around.
+
+```bash [Terminal]
+ros2 launch auto_apms_nav2 tb3_simulation_w_generic_bt_navigator_launch.py
+```
+
+<!-- markdown-link-check-disable -->
+<video class="autoapms-video" src="/videos/nav2_demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Nav2 TurtleBot3 simulation driven by AutoAPMS navigators and a composed behavior"></video>
+<!-- markdown-link-check-enable -->
+
+[Run the Nav2 example](../integration/nav2.md#testing-in-simulation)
+
+### ros2_control
+
+Call any ros2_control node on its own to inspect a running controller manager, for example to list its controllers or to check an interface value:
+
+```bash [Terminal]
+ros2 behavior node call auto_apms_ros2control::behavior_tree_nodes ListControllers
+```
+
+[Try the ros2_control nodes](../integration/ros2-control.md#trying-nodes-from-the-command-line)
+
 ## Visual Demonstration
 
 We provide a guide for running a cool **visual demonstration** on complex behaviors created with AutoAPMS in the [auto_apms_simulation](https://github.com/AutoAPMS/auto_apms_simulation) repository. The simulation shows multiple "robots" moving in a magical hall adjusting their behavior dynamically according to the following policy: Approach the goal as long as the hallway is not occupied - if it is, retreat. *Piertotum Locomotor!*
