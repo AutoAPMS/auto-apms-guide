@@ -22,6 +22,7 @@ const columns = [
       { text: 'PX4 Autopilot', href: '/integration/px4' },
       { text: 'ros2_control', href: '/integration/ros2-control' },
       { text: 'Nav2', href: '/integration/nav2' },
+      { text: 'Simulation Sandbox', href: '/integration/simulation' },
       { text: 'AutoAPMS Studio', href: 'https://autoapms.github.io/auto_apms_studio/docs/' },
     ],
   },

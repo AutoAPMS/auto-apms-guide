@@ -121,11 +121,16 @@ ros2 behavior node call auto_apms_ros2control::behavior_tree_nodes ListControlle
 
 [Try the ros2_control nodes](../integration/ros2-control.md#trying-nodes-from-the-command-line)
 
-## Visual Demonstration
+### Simulation Sandbox
 
-We provide a guide for running a cool **visual demonstration** on complex behaviors created with AutoAPMS in the [auto_apms_simulation](https://github.com/AutoAPMS/auto_apms_simulation) repository. The simulation shows multiple "robots" moving in a magical hall adjusting their behavior dynamically according to the following policy: Approach the goal as long as the hallway is not occupied - if it is, retreat. *Piertotum Locomotor!*
+Prototype behaviors without any robot: in a PyRoboSim world, several robots cross a hall and retreat when the hallway ahead is occupied. The sandbox needs no physics engine and starts in seconds, so it is a good place to experiment with how your behaviors decide.
 
-<video autoplay controls>
-    <source src="https://github.com/user-attachments/assets/c7a63a50-b064-4db2-97ab-4d81464374d6" type="video/mp4">
-Your browser does not support the video tag.
-</video>
+```bash [Terminal]
+ros2 launch auto_apms_simulation pyrobosim_hogwarts_launch.py mission:=true
+```
+
+<!-- markdown-link-check-disable -->
+<video class="autoapms-video" src="https://github.com/user-attachments/assets/c7a63a50-b064-4db2-97ab-4d81464374d6" controls muted loop playsinline preload="metadata" aria-label="PyRoboSim sandbox: robots cross a hall and retreat when the hallway ahead is occupied"></video>
+<!-- markdown-link-check-enable -->
+
+[Open the sandbox](../integration/simulation.md)
