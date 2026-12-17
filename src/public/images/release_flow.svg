@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="800" viewBox="0 0 760 800" role="img" aria-label="Release flow of AutoAPMS: the maintainer starts the release, merges the release pull request and approves the rosdistro step; GitHub Actions prepares, tags, publishes, notifies the integrations and runs bloom">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#111827"/></linearGradient><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7685"/></marker></defs>
+<rect width="760" height="800" rx="12" fill="url(#bg)"/>
+<g font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<g stroke="#263040"><line x1="260" y1="28" x2="260" y2="780"/><line x1="504" y1="28" x2="504" y2="780"/><line x1="24" y1="70" x2="736" y2="70"/></g>
+<text x="140" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#9aa4b2">Maintainer</text>
+<text x="384" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#9aa4b2">GitHub Actions in auto-apms</text>
+<text x="628" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#9aa4b2">Outside the repository</text>
+<g fill="none" stroke="#6b7685" stroke-width="1.25"><path d="M140 156.0V216H284.0" marker-end="url(#arrow)"/><path d="M384 244.0V304H240.0" marker-end="url(#arrow)"/><path d="M140 332.0V392H284.0" marker-end="url(#arrow)"/><path d="M484.0 392H528.0" marker-end="url(#arrow)"/><path d="M384 420.0V452.0" marker-end="url(#arrow)"/><path d="M484.0 480H528.0" marker-end="url(#arrow)"/><path d="M308.0 420.0V436.0H140V540.0" marker-end="url(#arrow)"/><path d="M140 596.0V656H284.0" marker-end="url(#arrow)"/><path d="M484.0 656H528.0" marker-end="url(#arrow)"/><path d="M628 684.0V716.0" marker-end="url(#arrow)"/></g>
+<rect x="40.0" y="100.0" width="200" height="56" rx="8" fill="#2fcce0" fill-opacity="0.12" stroke="#2fcce0" stroke-width="2"/>
+<text x="140" y="124" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Start the release</text>
+<text x="140" y="142" text-anchor="middle" font-size="11.5" fill="#9aa4b2">picks patch, minor or major</text>
+<rect x="284.0" y="188.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="384" y="212" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Prepare</text>
+<text x="384" y="230" text-anchor="middle" font-size="11.5" fill="#9aa4b2">changelogs, version, PR</text>
+<rect x="40.0" y="276.0" width="200" height="56" rx="8" fill="#2fcce0" fill-opacity="0.12" stroke="#2fcce0" stroke-width="2"/>
+<text x="140" y="300" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Edit notes, merge PR</text>
+<text x="140" y="318" text-anchor="middle" font-size="11.5" fill="#9aa4b2">the release decision</text>
+<rect x="284.0" y="364.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="384" y="388" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Tag and release</text>
+<text x="384" y="406" text-anchor="middle" font-size="11.5" fill="#9aa4b2">tag X.Y.Z, GitHub release</text>
+<rect x="528.0" y="364.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="628" y="388" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Zenodo</text>
+<text x="628" y="406" text-anchor="middle" font-size="11.5" fill="#9aa4b2">archives it with a DOI</text>
+<rect x="284.0" y="452.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="384" y="476" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Notify integrations</text>
+<text x="384" y="494" text-anchor="middle" font-size="11.5" fill="#9aa4b2">repository_dispatch event</text>
+<rect x="528.0" y="452.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="628" y="476" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Integration repos</text>
+<text x="628" y="494" text-anchor="middle" font-size="11.5" fill="#9aa4b2">build from source at the tag</text>
+<rect x="40.0" y="540.0" width="200" height="56" rx="8" fill="#2fcce0" fill-opacity="0.12" stroke="#2fcce0" stroke-width="2"/>
+<text x="140" y="564" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Approve rosdistro</text>
+<text x="140" y="582" text-anchor="middle" font-size="11.5" fill="#9aa4b2">protected environment</text>
+<rect x="284.0" y="628.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="384" y="652" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">bloom-release</text>
+<text x="384" y="670" text-anchor="middle" font-size="11.5" fill="#9aa4b2">one distro after another</text>
+<rect x="528.0" y="628.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="628" y="652" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Release repo and PRs</text>
+<text x="628" y="670" text-anchor="middle" font-size="11.5" fill="#9aa4b2">ros2-gbp push, rosdistro PRs</text>
+<rect x="528.0" y="716.0" width="200" height="56" rx="8" fill="#161e2b" stroke="#3b4656" stroke-width="1.25"/>
+<text x="628" y="740" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">ROS maintainers merge</text>
+<text x="628" y="758" text-anchor="middle" font-size="11.5" fill="#9aa4b2">build farm, apt sync</text>
+</g></svg>

@@ -6,16 +6,13 @@ sidebar: Release Process
 
 The core packages of AutoAPMS are released together: all seven share one version and are tagged and released at once. A release ends up in three places: a tag and a GitHub release in [auto-apms](https://github.com/AutoAPMS/auto-apms), an archived copy with its own DOI on [Zenodo](https://doi.org/10.5281/zenodo.14790307), and binary packages in the ROS 2 apt repositories.
 
-```mermaid
-flowchart LR
-    A[Changelogs] --> B[Version and tag]
-    B --> C[GitHub release]
-    C --> D[Zenodo DOI]
-    B --> E[bloom-release]
-    E --> F[rosdistro PRs]
-    F --> G[apt packages]
-    B --> H[Integration builds]
-```
+Releases run in two GitHub Actions workflows of the core repository. The maintainer takes three decisions, highlighted below; everything else is automated.
+
+<!-- markdown-link-check-disable -->
+<div class="autoapms-figure">
+  <img src="/images/release_flow.svg" alt="Release flow: the maintainer starts the release, edits the notes and merges the release pull request, and approves the rosdistro step. GitHub Actions prepares the release, tags it and publishes the GitHub release, which Zenodo archives, notifies the integration repositories, which build from source at the tag, and runs bloom-release, which pushes to the release repository and opens the rosdistro pull requests">
+</div>
+<!-- markdown-link-check-enable -->
 
 ## Versions
 
@@ -26,42 +23,56 @@ flowchart LR
 
 ## Make a release
 
-Releases are made by a maintainer from a clean checkout of `master` whose CI has passed. The tools come from `python3-catkin-pkg` and `python3-bloom`.
-
-1. **Write the changelogs.** Add a *Forthcoming* section to the `CHANGELOG.rst` of every package, generated from the commit subjects since the last tag:
+1. **Start the release.** Run the workflow *Release (prepare)* (`release-prepare.yaml`) on `master` and choose which part of the version to raise. Leave *dry_run* on for a first look: the run summary shows the changelogs and the draft release notes, and nothing is pushed.
 
     ```bash
-    catkin_generate_changelog --skip-merges
+    gh workflow run release-prepare.yaml -R AutoAPMS/auto-apms -f bump=minor -f dry_run=false
     ```
 
-    Remove entries that do not concern users (`docs`, `ci`, `test`, `style`, `chore`), reword the rest where needed and commit the changelogs.
+    The workflow checks that CI passed on the head commit of `master` (Jazzy, Kilted, Lyrical, Rolling and Lint). Set *ignore_failed_checks* to release anyway, for example when a check failed because of a package mirror. It then writes a *Forthcoming* section into every `CHANGELOG.rst` from the commit subjects, bumps the version with `catkin_prepare_release` and opens the pull request *Release X.Y.Z* with the label `release`.
 
-2. **Bump the version and tag.** This renames *Forthcoming* to the new version and date, updates every `package.xml` and `setup.py`, commits, tags and pushes:
+2. **Edit the notes and merge.** The description of the release pull request is the draft of the release notes (see [Release notes](#release-notes)). Turn it into text for users, check the changelogs in the diff and merge the pull request when CI passes. Merging is the release decision.
 
-    ```bash
-    catkin_prepare_release --bump minor  # or patch, major
-    ```
+3. **Tag and release.** The workflow *Release* (`release.yaml`) starts on the merge. It tags the merge commit and publishes the GitHub release with the description of the pull request as notes. Zenodo archives every published release under the concept DOI 10.5281/zenodo.14790307, which `CITATION.cff` cites. In parallel it sends the release event to the [integration repositories](#integration-repositories).
 
-3. **Publish the GitHub release.** Create a release for the new tag and mark it as the latest. Publishing it makes Zenodo archive the version under the concept DOI 10.5281/zenodo.14790307, which `CITATION.cff` cites.
+4. **Approve the rosdistro step.** The job *Release into rosdistro* waits for a maintainer to approve the environment `rosdistro`. It then runs `bloom-release` for each distribution, one after another, which pushes to the release repository [ros2-gbp/autoapms-release](https://github.com/ros2-gbp/autoapms-release) and opens a pull request on [ros/rosdistro](https://github.com/ros/rosdistro). The links to the pull requests are added to the GitHub release.
 
-4. **Release into the ROS distributions.** Run bloom once per distribution. Each run pushes to the release repository [ros2-gbp/autoapms-release](https://github.com/ros2-gbp/autoapms-release) and opens a pull request on [ros/rosdistro](https://github.com/ros/rosdistro):
+5. **Wait for the binaries.** When the rosdistro maintainers merge the pull requests, the ROS build farm builds the packages. They appear in the ROS testing repository first and in the main apt repository after the next sync of the distribution.
 
-    ```bash
-    bloom-release --rosdistro jazzy --track jazzy autoapms
-    bloom-release --rosdistro kilted --track kilted autoapms
-    bloom-release --rosdistro lyrical --track lyrical autoapms
-    bloom-release --rosdistro rolling --track rolling autoapms
-    ```
+Every step of *Release* skips what exists already: the tag, the GitHub release and a distribution that lists the version in rosdistro. To repeat a failed run, start *Release* by hand with the version.
 
-    Run them one after another, because they all push to the same release repository.
+### Configuration
 
-5. **Build the integrations against the tag.** Send the release event to the integration repositories (see [Integration repositories](#integration-repositories)).
+| Setting | Where | Value |
+| --- | --- | --- |
+| Environment `release` | Repository settings | Deployments from `master` only |
+| Environment `rosdistro` | Repository settings | Deployments from `master` only, required reviewers |
+| Secret `RELEASE_GITHUB_TOKEN` | Both environments | Classic personal access token of a maintainer with the scope `public_repo` and push access to the release repository |
+| Variables `RELEASE_GITHUB_USER`, `RELEASE_GIT_NAME`, `RELEASE_GIT_EMAIL` | Repository variables | Login of the token owner, author of the commits in the release repository |
+| Variable `BLOOM_PULL_REQUESTS` | Repository variables | `true` to let bloom open the rosdistro pull requests; otherwise bloom only pushes to the release repository |
+| Variable `RELEASE_DISTROS` | Repository variables | Optional, defaults to `jazzy kilted lyrical rolling` |
 
-6. **Wait for the binaries.** When the rosdistro maintainers merge the pull requests, the ROS build farm builds the packages. They appear in the ROS testing repository first and in the main apt repository after the next sync of the distribution.
+A fine-grained token does not work: it cannot open pull requests on ros/rosdistro.
+
+### Release by hand
+
+Without the workflows, the same release takes these commands on a clean checkout of `master`. The tools come from `python3-catkin-pkg` and `python3-bloom`.
+
+```bash
+.github/scripts/release.py changelog --since 1.7.0  # Forthcoming sections from the commit subjects
+git commit -am "docs: changelogs for 1.8.0"
+catkin_prepare_release --version 1.8.0             # Bumps, commits, tags and pushes
+gh release create 1.8.0 --title 1.8.0 --notes-file notes.md --verify-tag --latest
+for distro in jazzy kilted lyrical rolling; do
+  bloom-release --rosdistro "$distro" --track "$distro" autoapms
+done
+```
+
+Run the bloom commands one after another, because they all push to the same release repository. `.github/scripts/release.py notes --since 1.7.0` prints a draft of the release notes.
 
 ## Release notes
 
-The release notes are written for users. Group the changes by kind, lead each entry with the affected area in bold and link the pull request:
+The release notes are written for users. *Release (prepare)* drafts them from the commit subjects; Conventional Commits with a scope put the affected area in bold. Group the changes by kind and link the pull request:
 
 ```markdown
 ## Changes since 1.6.0
@@ -81,11 +92,11 @@ The release notes are written for users. Group the changes by kind, lead each en
 - ...
 ```
 
-*Features*, *Fixes*, *Performance* and *Refactoring* follow the commit types (see [Commit messages](./contributing.md#commit-messages)). Leave out a section that would be empty.
+*Features*, *Fixes*, *Performance* and *Refactoring* follow the commit types (see [Commit messages](./contributing.md#commit-messages)). Commits that do not follow the convention land under *Other changes* in the draft; sort them into the sections or drop them. Leave out a section that would be empty.
 
 ## Integration repositories
 
-Each integration repository builds against a new release right after it is tagged, with the core built from source at the tag. The workflow `autoapms-release.yaml` in each repository does this. It runs on the `repository_dispatch` event `autoapms-core-released`, which carries the tag as `version`. Send it to every repository in the table after tagging:
+Each integration repository builds against a new release right after it is tagged, with the core built from source at the tag. The workflow `autoapms-release.yaml` in each repository does this. It runs on the `repository_dispatch` event `autoapms-core-released`, which carries the tag as `version` and which *Release* sends to every repository in the table. To send it by hand:
 
 ```bash
 for repo in auto-apms-px4 auto_apms_nav2 auto_apms_ros2control auto_apms_behavior_codec; do

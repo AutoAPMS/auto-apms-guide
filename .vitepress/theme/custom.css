@@ -204,3 +204,14 @@ article>.icon {
     line-height: 1.5;
     color: var(--vp-c-text-2);
 }
+
+/* Figures drawn for the guide, e.g. the release flow */
+.autoapms-figure {
+    margin: 24px 0;
+}
+
+.autoapms-figure img {
+    width: 100%;
+    max-width: 760px;
+    border-radius: 12px;
+}
