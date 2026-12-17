@@ -10,7 +10,7 @@ Releases run in two GitHub Actions workflows of the core repository. The maintai
 
 <!-- markdown-link-check-disable -->
 <div class="autoapms-figure">
-  <img src="/images/release_flow.svg" alt="Release flow: the maintainer starts the release, edits the notes and merges the release pull request, and approves the rosdistro step. GitHub Actions prepares the release, tags it and publishes the GitHub release, which Zenodo archives, notifies the integration repositories, which build from source at the tag, and runs bloom-release, which pushes to the release repository and opens the rosdistro pull requests">
+  <img src="/images/release_flow.svg" alt="Release flow: the maintainer starts the release, edits the notes and merges the release pull request, and optionally approves the rosdistro step. GitHub Actions prepares the release, tags it and publishes the GitHub release, which Zenodo archives, notifies the integration repositories, which build from source at the tag, and runs bloom-release, which pushes to the release repository and opens the rosdistro pull requests">
 </div>
 <!-- markdown-link-check-enable -->
 
@@ -29,17 +29,21 @@ Releases run in two GitHub Actions workflows of the core repository. The maintai
     gh workflow run release-prepare.yaml -R AutoAPMS/auto-apms -f bump=minor -f dry_run=false
     ```
 
-    The workflow checks that CI passed on the head commit of `master`: the builds for every supported distribution and Lint. Set *ignore_failed_checks* to release anyway, for example when a check failed because of a package mirror. It then writes a *Forthcoming* section into every `CHANGELOG.rst` from the commit subjects, bumps the version with `catkin_prepare_release` and opens the pull request *Release X.Y.Z* with the label `release`.
+    The workflow checks that CI passed on the head commit of `master`: the builds for every supported distribution and Lint. Set *ignore_failed_checks* to release anyway, for example when a check failed because of a package mirror. It then writes a *Forthcoming* section into every `CHANGELOG.rst` from the commit subjects, bumps the version with `catkin_prepare_release` and opens the pull request *Release X.Y.Z* with the label `release`. Unless you clear *rosdistro*, the pull request also gets the label `rosdistro`.
 
-2. **Edit the notes and merge.** The description of the release pull request is the draft of the release notes (see [Release notes](#release-notes)). Turn it into text for users, check the changelogs in the diff and merge the pull request when CI passes. Merging is the release decision.
+2. **Edit the notes and merge.** The description of the release pull request is the draft of the release notes (see [Release notes](#release-notes)). Turn it into text for users, check the changelogs in the diff and merge the pull request when CI passes. Merging is the release decision. The label `rosdistro` decides whether the release also goes into the ROS distributions: add or remove it before merging.
 
 3. **Tag and release.** The workflow *Release* (`release.yaml`) starts on the merge. It tags the merge commit and publishes the GitHub release with the description of the pull request as notes. Zenodo archives every published release under the concept DOI 10.5281/zenodo.14790307, which `CITATION.cff` cites. In parallel it sends the release event to the [integration repositories](#integration-repositories).
 
-4. **Approve the rosdistro step.** The job *Release into rosdistro* waits for a maintainer to approve the environment `rosdistro`. It then runs `bloom-release` for each distribution, one after another, which pushes to the release repository [ros2-gbp/autoapms-release](https://github.com/ros2-gbp/autoapms-release) and opens a pull request on [ros/rosdistro](https://github.com/ros/rosdistro). The links to the pull requests are added to the GitHub release.
+4. **Approve the rosdistro step (optional).** Only if the pull request had the label `rosdistro`, the job *Release into rosdistro* waits for a maintainer to approve the environment `rosdistro`. It then runs `bloom-release` for each distribution, one after another, which pushes to the release repository [ros2-gbp/autoapms-release](https://github.com/ros2-gbp/autoapms-release) and opens a pull request on [ros/rosdistro](https://github.com/ros/rosdistro). The links to the pull requests are added to the GitHub release.
 
 5. **Wait for the binaries.** When the rosdistro maintainers merge the pull requests, the ROS build farm builds the packages. They appear in the ROS testing repository first and in the main apt repository after the next sync of the distribution.
 
-Every step of *Release* skips what exists already: the tag, the GitHub release and a distribution that lists the version in rosdistro. To repeat a failed run, start *Release* by hand with the version.
+Every step of *Release* skips what exists already: the tag, the GitHub release and a distribution that lists the version in rosdistro. To repeat a failed run, or to release a version into rosdistro later, start *Release* by hand with the version and set *bloom*:
+
+```bash
+gh workflow run release.yaml -R AutoAPMS/auto-apms -f version=1.8.0 -f bloom=true -f integrations=false
+```
 
 ### Configuration
 
