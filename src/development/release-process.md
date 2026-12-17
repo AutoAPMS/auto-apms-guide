@@ -39,10 +39,10 @@ Releases run in two GitHub Actions workflows of the core repository. The maintai
 
 5. **Wait for the binaries.** When the rosdistro maintainers merge the pull requests, the ROS build farm builds the packages. They appear in the ROS testing repository first and in the main apt repository after the next sync of the distribution.
 
-Every step of *Release* skips what exists already: the tag, the GitHub release and a distribution that lists the version in rosdistro. To repeat a failed run, or to release a version into rosdistro later, start *Release* by hand with the version and set *bloom*:
+Every step of *Release* skips what exists already: the tag, the GitHub release and a distribution that lists the version in rosdistro. To repeat a failed run, or to release a version into rosdistro later, start *Release* by hand with the version and set *rosdistro*:
 
 ```bash
-gh workflow run release.yaml -R AutoAPMS/auto-apms -f version=1.8.0 -f bloom=true -f integrations=false
+gh workflow run release.yaml -R AutoAPMS/auto-apms -f version=1.8.0 -f rosdistro=true -f integrations=false
 ```
 
 ### Configuration
