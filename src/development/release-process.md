@@ -19,7 +19,7 @@ Releases run in two GitHub Actions workflows of the core repository. The maintai
 - AutoAPMS follows [Semantic Versioning](https://semver.org). A breaking change raises the major version, a new feature the minor version, a fix the patch version.
 - Every `package.xml` of the core repository and `auto_apms_ros2behavior/setup.py` carry the same version.
 - Tags have no prefix: `1.7.0`, not `v1.7.0`. The bloom configuration of the release repository relies on this.
-- Releases are made from `master`. The same version is released into every supported distribution: Jazzy, Kilted, Lyrical and Rolling.
+- Releases are made from `master`. AutoAPMS aims to support every ROS 2 distribution from Jazzy on, and the same version is released into each of them.
 
 ## Make a release
 
@@ -29,7 +29,7 @@ Releases run in two GitHub Actions workflows of the core repository. The maintai
     gh workflow run release-prepare.yaml -R AutoAPMS/auto-apms -f bump=minor -f dry_run=false
     ```
 
-    The workflow checks that CI passed on the head commit of `master` (Jazzy, Kilted, Lyrical, Rolling and Lint). Set *ignore_failed_checks* to release anyway, for example when a check failed because of a package mirror. It then writes a *Forthcoming* section into every `CHANGELOG.rst` from the commit subjects, bumps the version with `catkin_prepare_release` and opens the pull request *Release X.Y.Z* with the label `release`.
+    The workflow checks that CI passed on the head commit of `master`: the builds for every supported distribution and Lint. Set *ignore_failed_checks* to release anyway, for example when a check failed because of a package mirror. It then writes a *Forthcoming* section into every `CHANGELOG.rst` from the commit subjects, bumps the version with `catkin_prepare_release` and opens the pull request *Release X.Y.Z* with the label `release`.
 
 2. **Edit the notes and merge.** The description of the release pull request is the draft of the release notes (see [Release notes](#release-notes)). Turn it into text for users, check the changelogs in the diff and merge the pull request when CI passes. Merging is the release decision.
 

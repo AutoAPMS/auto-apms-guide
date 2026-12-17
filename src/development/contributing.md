@@ -69,7 +69,7 @@ Commit subjects follow [Conventional Commits](https://www.conventionalcommits.or
 1. Branch off `master` (or the default branch of the repository) and keep a pull request to one topic.
 2. Add or update tests for what you change. Tests are built only when the CMake option `BUILD_TESTING` is on, so wrap them in `if(BUILD_TESTING)`.
 3. Give new behavior tree nodes a `description` in their node manifest and describe every port: the [node reference](../reference/behavior-tree-nodes.md) is generated from both. Update this guide if users need to know about the change.
-4. Make sure CI passes. The core is built and tested on Jazzy, Kilted, Lyrical and Rolling, and every pull request runs the pre-commit hooks.
+4. Make sure CI passes. AutoAPMS aims to support every ROS 2 distribution from Jazzy on, so the core is built and tested on each of them, and every pull request runs the pre-commit hooks.
 
 ### Changes across repositories
 
