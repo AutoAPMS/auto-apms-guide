@@ -54,7 +54,7 @@ gh workflow run release.yaml -R AutoAPMS/auto-apms -f version=1.8.0 -f rosdistro
 | Secret `RELEASE_GITHUB_TOKEN` | Both environments | Classic personal access token of a maintainer with the scopes `public_repo` (`repo` if an integration repository is private) and `workflow`, and push access to the release repository. bloom pushes the sources including `.github/workflows` to the release repository, which GitHub refuses without `workflow` |
 | Variables `RELEASE_GITHUB_USER`, `RELEASE_GIT_NAME`, `RELEASE_GIT_EMAIL` | Repository variables | Login of the token owner, author of the commits in the release repository |
 | Variable `BLOOM_PULL_REQUESTS` | Repository variables | `true` to let bloom open the rosdistro pull requests; otherwise bloom only pushes to the release repository |
-| Variable `RELEASE_DISTROS` | Repository variables | Optional, defaults to `jazzy kilted lyrical rolling` |
+| Variable `RELEASE_DISTROS` | Repository variables | Optional, defaults to `jazzy lyrical rolling`; end-of-life distributions are skipped |
 
 A fine-grained token does not work: it cannot open pull requests on ros/rosdistro.
 
@@ -67,7 +67,7 @@ Without the workflows, the same release takes these commands on a clean checkout
 git commit -am "docs: changelogs for 1.8.0"
 catkin_prepare_release --version 1.8.0             # Bumps, commits, tags and pushes
 gh release create 1.8.0 --title 1.8.0 --notes-file notes.md --verify-tag --latest
-for distro in jazzy kilted lyrical rolling; do
+for distro in jazzy lyrical rolling; do
   bloom-release --rosdistro "$distro" --track "$distro" autoapms
 done
 ```
@@ -117,10 +117,10 @@ gh workflow run autoapms-release.yaml -R AutoAPMS/auto_apms_ros2control -f auto_
 
 | Repository | Distributions built at the tag |
 | --- | --- |
-| [auto-apms-px4](https://github.com/AutoAPMS/auto-apms-px4) | Jazzy, Kilted |
-| [auto_apms_nav2](https://github.com/AutoAPMS/auto_apms_nav2) | Jazzy, Kilted, Lyrical |
-| [auto_apms_ros2control](https://github.com/AutoAPMS/auto_apms_ros2control) | Jazzy, Kilted, Lyrical, Rolling |
-| [auto_apms_behavior_codec](https://github.com/AutoAPMS/auto_apms_behavior_codec) | Jazzy, Kilted, Lyrical, Rolling |
+| [auto-apms-px4](https://github.com/AutoAPMS/auto-apms-px4) | Jazzy |
+| [auto_apms_nav2](https://github.com/AutoAPMS/auto_apms_nav2) | Jazzy, Lyrical |
+| [auto_apms_ros2control](https://github.com/AutoAPMS/auto_apms_ros2control) | Jazzy, Lyrical, Rolling |
+| [auto_apms_behavior_codec](https://github.com/AutoAPMS/auto_apms_behavior_codec) | Jazzy, Lyrical, Rolling |
 
 The release does not start the apt builds of the integrations: they would still install the previous release until the new binaries are synced. They run again with the next push.
 
@@ -143,6 +143,6 @@ jobs:
     uses: AutoAPMS/auto-apms/.github/workflows/release-source-build-reusable.yaml@master
     with:
       auto_apms_ref: ${{ github.event.client_payload.version || inputs.auto_apms_ref }}
-      ros_distributions: jazzy kilted lyrical rolling
+      ros_distributions: jazzy lyrical rolling
       package_name: my_package
 ```

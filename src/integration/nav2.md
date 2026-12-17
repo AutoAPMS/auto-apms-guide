@@ -19,7 +19,7 @@ cd .. && rosdep install --from-paths src --ignore-src -y
 colcon build --packages-up-to auto_apms_nav2 --symlink-install
 ```
 
-The package supports ROS 2 Jazzy, Kilted and Lyrical. Rolling is not covered because Nav2 has no Rolling release.
+The package supports ROS 2 Jazzy and Lyrical. Rolling is not covered because Nav2 has no Rolling release.
 
 ## What the Package Provides
 
