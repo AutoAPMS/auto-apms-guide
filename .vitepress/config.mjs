@@ -12,7 +12,7 @@ const vitePressSidebarOptions = {
     useTitleFromFrontmatter: true,
     collapseDepth: 2,
     sortMenusByFrontmatterOrder: true,
-    manualSortFileNameByPriority: ['introduction', 'concept', 'integration', 'tutorial', 'reference'],
+    manualSortFileNameByPriority: ['introduction', 'concept', 'integration', 'tutorial', 'reference', 'development'],
     excludeFilesByFrontmatterFieldName: 'exclude',
     frontmatterTitleFieldName: 'sidebar',
     capitalizeFirst: false,
@@ -143,5 +143,20 @@ const vitePressOptions = {
     }
 }
 
+// Sections for contributors are collapsible and start collapsed; the user-facing sections stay open
+const collapsedSections = ['Development']
+
+function collapseSections(config) {
+    const collapse = (items) => {
+        for (const item of items ?? []) {
+            if (collapsedSections.includes(item.text)) item.collapsed = true
+        }
+    }
+    const sidebar = config.themeConfig.sidebar
+    if (Array.isArray(sidebar)) collapse(sidebar)
+    else Object.values(sidebar ?? {}).forEach((s) => collapse(Array.isArray(s) ? s : s.items))
+    return config
+}
+
 // https://vitepress.dev/reference/site-config
-export default withMermaid(defineConfig(withSidebar(vitePressOptions, vitePressSidebarOptions)))
+export default withMermaid(defineConfig(collapseSections(withSidebar(vitePressOptions, vitePressSidebarOptions))))

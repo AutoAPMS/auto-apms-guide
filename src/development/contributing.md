@@ -1,0 +1,99 @@
+---
+order: 10
+sidebar: Contributing
+---
+# Contributing
+
+Contributions to AutoAPMS are welcome: bug reports, fixes, new behavior tree nodes, integrations and documentation. This page explains how the repositories are organized and what a pull request needs before it can be merged.
+
+## Repositories
+
+| Repository | Content |
+| --- | --- |
+| [auto-apms](https://github.com/AutoAPMS/auto-apms) | The core packages, released to the ROS 2 apt repositories |
+| [auto-apms-px4](https://github.com/AutoAPMS/auto-apms-px4) | [PX4 integration](../integration/px4.md) |
+| [auto_apms_nav2](https://github.com/AutoAPMS/auto_apms_nav2) | [Nav2 integration](../integration/nav2.md) |
+| [auto_apms_ros2control](https://github.com/AutoAPMS/auto_apms_ros2control) | [ros2_control integration](../integration/ros2-control.md) |
+| [auto_apms_simulation](https://github.com/AutoAPMS/auto_apms_simulation) | [Simulation sandbox](../integration/simulation.md) |
+| [auto-apms-guide](https://github.com/AutoAPMS/auto-apms-guide) | This guide |
+
+Open issues and pull requests in the repository the change belongs to. For questions about the design, open an issue before you write a lot of code.
+
+## Set up a workspace
+
+Build the core from source as described in [Getting Started](../introduction/getting-started.md#build-from-source) and clone the repositories you work on into the same `src` folder. Build and test from the workspace root:
+
+```bash
+colcon build --packages-up-to auto_apms_examples --symlink-install
+source install/setup.bash
+
+colcon test --packages-select auto_apms_behavior_tree_core
+colcon test-result --verbose
+```
+
+Node registrations, build handlers and behaviors are written to the ament index at build time. After you add or change one, rebuild and source the workspace again before the executor or `ros2 behavior` can find it.
+
+## Code style
+
+Every repository checks its style with [pre-commit](https://pre-commit.com). Install the hooks once per clone, so they run on every commit:
+
+```bash
+pip install pre-commit
+pre-commit install
+pre-commit run -a  # Check all files
+```
+
+- C++ is formatted with clang-format according to `.clang-format`.
+- Python is formatted with black, line length 120.
+- CMake files are checked with cmakelint, GitHub Actions workflows with actionlint.
+- Source files start with the Apache-2.0 license header.
+
+## Commit messages
+
+Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`. They are the raw material for the changelogs and the release notes, so write them for users of AutoAPMS.
+
+| Type | Use for | In the release notes |
+| --- | --- | --- |
+| `feat` | A new feature | Features |
+| `fix` | A bug fix | Fixes |
+| `perf` | Faster or leaner code | Performance |
+| `refactor` | Restructured code without a new feature or fix | Refactoring |
+| `docs`, `ci`, `test`, `style`, `chore` | Documentation, CI, tests, formatting, housekeeping | Left out |
+
+- The scope is the package name without the prefix `auto_apms_`, e.g. `feat(behavior_tree): ...` or `fix(ros2behavior): ...`. Leave it out for changes that span many packages.
+- Mark a breaking change with `!` after the type or scope (`feat(behavior_tree)!: ...`) and explain it in a `BREAKING CHANGE:` footer.
+- Write the subject in the imperative mood and keep it under 72 characters.
+
+## Pull requests
+
+1. Branch off `master` (or the default branch of the repository) and keep a pull request to one topic.
+2. Add or update tests for what you change. Tests are built only when the CMake option `BUILD_TESTING` is on, so wrap them in `if(BUILD_TESTING)`.
+3. Give new behavior tree nodes a `description` in their node manifest and describe every port: the [node reference](../reference/behavior-tree-nodes.md) is generated from both. Update this guide if users need to know about the change.
+4. Make sure CI passes. The core is built and tested on Jazzy, Kilted, Lyrical and Rolling, and every pull request runs the pre-commit hooks.
+
+### Changes across repositories
+
+The integrations build against the released core packages and against the core's `master` from source. If a pull request in an integration repository needs a core change that is not merged yet, add this line to its description:
+
+```txt
+auto-apms-ref: <branch or commit of AutoAPMS/auto-apms>
+```
+
+The source builds of the pull request then use that ref. Merge the core change first and remove the line before you merge the integration.
+
+## Documentation
+
+- **API docs**: Doxygen comments in the headers. Build them from the root of the core repository with `doxygen doc/Doxyfile` (Doxygen 1.10 or newer). Pushes to `master` publish them.
+- **This guide**: a [VitePress](https://vitepress.dev) site. Run `npm install` once, then `npm run dev` for a live preview and `npm run lint` before you open a pull request. The pages `src/reference/create_node_reference_markdown_output*.md` are generated by CI from the node manifests; do not edit them by hand.
+
+## New integration repositories
+
+An integration repository connects AutoAPMS to another framework. To fit into the ecosystem:
+
+- Open the README with a banner made by `tools/make_integration_banner.py` of the core repository, followed by the CI badges.
+- Build with the reusable workflow `build-and-test-reusable.yaml` of the core, once against the released packages and once against the core from source (`auto_apms_ref: master`).
+- Add the workflow `autoapms-release.yaml` that builds against every new core release (see [Release Process](./release-process.md#integration-repositories)).
+
+## License
+
+AutoAPMS is licensed under Apache-2.0. Any contribution you submit for inclusion is licensed under the same terms, as stated in section 5 of the [license](http://www.apache.org/licenses/LICENSE-2.0.html).
