@@ -51,7 +51,7 @@ gh workflow run release.yaml -R AutoAPMS/auto-apms -f version=1.8.0 -f rosdistro
 | --- | --- | --- |
 | Environment `release` | Repository settings | Deployments from `master` only |
 | Environment `rosdistro` | Repository settings | Deployments from `master` only, required reviewers |
-| Secret `RELEASE_GITHUB_TOKEN` | Both environments | Classic personal access token of a maintainer with the scope `public_repo` and push access to the release repository |
+| Secret `RELEASE_GITHUB_TOKEN` | Both environments | Classic personal access token of a maintainer with the scope `public_repo` (`repo` if an integration repository is private) and push access to the release repository |
 | Variables `RELEASE_GITHUB_USER`, `RELEASE_GIT_NAME`, `RELEASE_GIT_EMAIL` | Repository variables | Login of the token owner, author of the commits in the release repository |
 | Variable `BLOOM_PULL_REQUESTS` | Repository variables | `true` to let bloom open the rosdistro pull requests; otherwise bloom only pushes to the release repository |
 | Variable `RELEASE_DISTROS` | Repository variables | Optional, defaults to `jazzy kilted lyrical rolling` |
