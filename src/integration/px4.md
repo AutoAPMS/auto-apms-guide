@@ -45,17 +45,7 @@ The integration offers four building blocks. They can be combined freely within 
 
 These nodes talk to the FMU directly. You only need the behavior tree executor; no additional node has to run on the companion computer.
 
-| Node | Purpose |
-| :--- | :--- |
-| `SendVehicleCommand` | Publish any `VehicleCommand` (command id and `param1` to `param7`) and wait for PX4's acknowledgement. Succeeds if PX4 accepts the command, fails if PX4 rejects it or no acknowledgement arrives in time. |
-| `SendCmdSetNavState` | Switch to the flight mode given by its `nav_state`. |
-| `SendCmdDoReposition` | Fly to a global WGS84 position using PX4's reposition command. |
-| `CheckNavState` | Succeed if the given mode is active. |
-| `CheckArmingState` | Succeed if the vehicle is armed (`2`) or disarmed (`1`). |
-| `CheckModeCompleted` | Succeed once the given mode reports that it finished, e.g. that the landing is complete. |
-| `GetModeNavState` | Resolve a mode name to its `nav_state`, including custom modes registered at runtime. |
-| `GetGlobalPosition`, `GetLocalPosition` | Write the current position to the blackboard. |
-| `OffsetGlobalPosition` | Offset a global position by a north, east, down vector, e.g. to compute a reposition target. |
+The central node is [`SendVehicleCommand`](../reference/behavior-tree-nodes.md#sendvehiclecommand). It publishes any `VehicleCommand` and waits for PX4's acknowledgement. Other nodes switch and check flight modes, check the arming state or read the position. The [node reference](../reference/behavior-tree-nodes.md#overview-auto-apms-px4) lists all of them with their ports.
 
 Because every command waits for its acknowledgement, a command that PX4 silently rejects makes the node fail instead of leaving the tree waiting forever.
 
@@ -236,7 +226,7 @@ ros2 launch auto_apms_px4 behavior_mode_executor_launch.py \
   behavior:=auto_apms_px4::example::TakeoffAndLand
 ```
 
-The executor builds the behavior tree ahead of time, so activating the mode only starts ticking an existing tree. A pilot override or a failsafe deactivates the mode and terminates the behavior. When the behavior ends, the executor performs a configurable reaction and prepares a fresh tree for the next activation.
+The executor builds the behavior tree ahead of time, so activating the mode only starts ticking an existing tree. A pilot override or a failsafe deactivates the mode and terminates the behavior. When the behavior ends, the executor performs a configurable reaction and builds a fresh tree for the next activation.
 
 | Parameter | Default | Changeable at runtime | Description |
 | :--- | :---: | :---: | :--- |
@@ -245,17 +235,23 @@ The executor builds the behavior tree ahead of time, so activating the mode only
 | `on_completion` | `hold` | Yes | Reaction after the behavior succeeds: `hold`, `rtl`, `land`, `disarm`, `complete` (hand control back to PX4) or `none`. |
 | `on_failure` | `hold` | Yes | Reaction after the behavior fails (same options). |
 | `defer_failsafes` | `false` | Yes | Defer PX4 failsafes while the behavior runs. Use with care. |
-| `behavior.build_request`, `behavior.entry_point`, `behavior.node_manifest` | | No | The behavior to prepare on startup. |
+| `preload_behaviors` | | No | [Behaviors to add to the library](../concept/behavior-executor.md#preloading-the-library) at startup, at least one. The mode initially runs the last one. The launch file sets this parameter from its argument `behavior`. |
 
-Changes to the dynamic parameters take effect the next time the executor is put in charge. The behavior itself is changed through two interfaces. Both first build the new behavior tree and only accept it if that succeeds, so a broken behavior never replaces a working one:
+Changes to the dynamic parameters take effect the next time the executor is put in charge.
+
+#### Changing the Behavior
+
+The mode runs the behavior that was set last in the executor's [behavior library](../concept/behavior-executor.md#setbehavior). Two interfaces change it. Both first build the new behavior tree and only accept it if that succeeds, so a broken behavior never replaces a working one:
 
 ```bash [Terminal]
-# Replace the behavior without running it
-ros2 service call /behavior_mode_executor/set_behavior auto_apms_interfaces/srv/SetBehavior \
-  "{build_request: 'my_package::takeoff_and_land::TakeoffAndLand'}"
+# Set the behavior without running it
+ros2 behavior set /behavior_mode_executor/set_behavior my_package::takeoff_and_land::TakeoffAndLand
 
-# Replace the behavior and start it: the executor requests its mode and waits until PX4 activates it
+# Set the behavior and start it: the executor requests its mode and waits until PX4 activates it
 ros2 behavior run my_package::takeoff_and_land::TakeoffAndLand --executor /behavior_mode_executor
+
+# Run a tree of the library once. The mode still runs the behavior that was set last afterwards
+ros2 behavior run --executor /behavior_mode_executor --build-handler library --entry-point TakeoffAndLand
 ```
 
 The `start` action (`auto_apms_interfaces/action/StartTreeExecutor`) can also be called without the `ros2 behavior` CLI. With `attach: true` (the default) the goal stays open until the behavior ends and returns its result. A detached goal succeeds as soon as PX4 has activated the mode:
@@ -265,7 +261,11 @@ ros2 action send_goal /behavior_mode_executor/start auto_apms_interfaces/action/
   "{build_request: 'my_package::takeoff_and_land::TakeoffAndLand', attach: true}" --feedback
 ```
 
-`set_behavior` is rejected while the executor is in charge. Both interfaces accept an optional `build_handler`: a different build handler is used for this behavior only and requires the executor parameter `allow_other_build_handlers`. The executor's own build handler changes only with its `build_handler` parameter.
+Both interfaces reject requests while the executor is in charge. They accept an optional `build_handler`: a different build handler is used for this behavior only and requires the executor parameter `allow_other_build_handlers`. The executor's own build handler changes only with its `build_handler` parameter.
+
+::: warning Keep the build short
+The executor can't answer PX4 while it verifies and builds a behavior. If this takes longer than about a second, PX4 removes the mode and the executor exits. The time grows with the size of the library and depends on the companion computer, so measure it there.
+:::
 
 Unlike a custom mode, the executor's mode is not announced on `registered_modes`, so another behavior tree cannot switch to it by name. The executor is meant for automation that PX4 starts, not for automation that a behavior starts.
 
@@ -274,6 +274,45 @@ While the executor is in charge, the vehicle command nodes send their commands o
 ::: tip Built on a generic executor
 The behavior mode executor is not a special case of AutoAPMS. It embeds the regular [`GenericTreeExecutorNode`](../concept/behavior-executor.md#executor-classes) inside a `px4_ros2::ModeExecutorBase` and adds its own parameters to the same ROS 2 node. If you need an executor that is triggered by something other than PX4, the same pattern applies.
 :::
+
+#### Deriving Your Own Mode Executor
+
+To add something that is specific to your system, derive from `BehaviorModeExecutor` and host it with a node derived from `BehaviorModeExecutorNode`. Parameters, services and actions stay the same:
+
+```cpp
+#include "auto_apms_px4/behavior_mode_executor.hpp"
+
+namespace my_pkg
+{
+
+class MyModeExecutor : public auto_apms_px4::BehaviorModeExecutor
+{
+public:
+  using auto_apms_px4::BehaviorModeExecutor::BehaviorModeExecutor;
+
+  void onActivate() override
+  {
+    // Your own code, e.g. switch on a payload
+    auto_apms_px4::BehaviorModeExecutor::onActivate();
+  }
+};
+
+class MyModeExecutorNode : public auto_apms_px4::BehaviorModeExecutorNode
+{
+public:
+  explicit MyModeExecutorNode(const rclcpp::NodeOptions & options)
+  : BehaviorModeExecutorNode(options, makeFactory<MyModeExecutor>())
+  {
+  }
+};
+
+}  // namespace my_pkg
+
+#include "rclcpp_components/register_node_macro.hpp"
+RCLCPP_COMPONENTS_REGISTER_NODE(my_pkg::MyModeExecutorNode)
+```
+
+Link your library against `auto_apms_px4::auto_apms_px4_behavior_mode_executor`.
 
 ## Example: Inspection Flight With a Safe Fallback
 
