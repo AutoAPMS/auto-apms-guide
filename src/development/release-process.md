@@ -103,7 +103,7 @@ The release notes are written for users. *Release (prepare)* drafts them from th
 Each integration repository builds against a new release right after it is tagged, with the core built from source at the tag. The workflow `autoapms-release.yaml` in each repository does this. It runs on the `repository_dispatch` event `autoapms-core-released`, which carries the tag as `version` and which *Release* sends to every repository in the table. To send it by hand:
 
 ```bash
-for repo in auto-apms-px4 auto_apms_nav2 auto_apms_ros2control auto_apms_behavior_codec; do
+for repo in auto-apms-px4 auto_apms_nav2 auto_apms_ros2control; do
   gh api -X POST "repos/AutoAPMS/$repo/dispatches" \
     -f event_type=autoapms-core-released -F 'client_payload[version]=1.8.0'
 done
@@ -120,7 +120,6 @@ gh workflow run autoapms-release.yaml -R AutoAPMS/auto_apms_ros2control -f auto_
 | [auto-apms-px4](https://github.com/AutoAPMS/auto-apms-px4) | Jazzy |
 | [auto_apms_nav2](https://github.com/AutoAPMS/auto_apms_nav2) | Jazzy, Lyrical |
 | [auto_apms_ros2control](https://github.com/AutoAPMS/auto_apms_ros2control) | Jazzy, Lyrical, Rolling |
-| [auto_apms_behavior_codec](https://github.com/AutoAPMS/auto_apms_behavior_codec) | Jazzy, Lyrical, Rolling |
 
 The release does not start the apt builds of the integrations: they would still install the previous release until the new binaries are synced. They run again with the next push.
 
