@@ -271,6 +271,10 @@ Unlike a custom mode, the executor's mode is not announced on `registered_modes`
 
 While the executor is in charge, the vehicle command nodes send their commands on PX4's mode executor command topic and on behalf of the executor. PX4 therefore attributes a mode switch requested by the behavior to the executor itself, and the executor stays in charge.
 
+::: warning Skills end the behavior
+PX4 takes every command of a [skill](#skills) for one of the pilot. As soon as a behavior uses a skill (`GoTo`, `GoToLocal`, `GoToGlobal`, `SetActuators` or your own), the executor is no longer in charge and the behavior ends. Use the vehicle command nodes in behaviors for the executor, and skills in behaviors that you run standalone.
+:::
+
 ::: tip Built on a generic executor
 The behavior mode executor is not a special case of AutoAPMS. It embeds the regular [`GenericTreeExecutorNode`](../concept/behavior-executor.md#executor-classes) inside a `px4_ros2::ModeExecutorBase` and adds its own parameters to the same ROS 2 node. If you need an executor that is triggered by something other than PX4, the same pattern applies.
 :::
@@ -342,7 +346,7 @@ The following behavior takes off, flies a square at 10 m altitude using the `GoT
 </root>
 ```
 
-Run it standalone with `ros2 behavior run`, or hand it to the behavior mode executor so that the pilot starts it with an RC switch and can take over at any time. The behavior is identical in both cases.
+Run it standalone with `ros2 behavior run`. The behavior mode executor can't run it because of [the skills](#behavior-mode-executor). To let the pilot start such a flight with an RC switch, replace `GoToLocal` with vehicle command nodes.
 
 ### Testing in Simulation
 
