@@ -91,11 +91,23 @@ Creating skills using services or topic publishers/subscribers is much simpler. 
 
 ## Behavior Trees in Real-Time Systems
 
-In a real-time system, a correct result is only useful if it is available in time. Behavior trees can be part of such a system, but they have a specific role in it: **the behavior tree decides what happens next, and other components carry it out.** This section explains where to draw the line between the two, and what a behavior tree needs so that its decisions come in time.
+In a real-time system, a correct result is only useful if it is available in time. Behavior trees are a good fit for the part of such a system that makes the decisions: **the behavior tree decides what happens next, and other components carry it out.** A well-designed behavior is deterministic and can be very reliable. This section explains what that depends on.
+
+### Reliability
+
+**The logic of a behavior tree is always deterministic.** Its nodes are ticked one after the other, in a fixed order and on a single thread. If the nodes return the same results, the tree makes the same decisions. This makes a behavior easy to understand, to test and to reproduce.
+
+**Everything else depends on the nodes you use.** A tree is as reliable as the nodes it is composed of: a cycle takes as long as the nodes that are ticked in it, and a single node that blocks delays all others. Compose your behaviors carefully, and only use nodes that
+
+- return quickly and never wait in a tick,
+- can be halted at any time without blocking,
+- report a failure if something goes wrong, so that the tree can react to it.
+
+The [nodes AutoAPMS provides for ROS 2](../tutorial/implementing-behavior-tree-nodes.md) are designed for this. Some of the native nodes of BehaviorTree.CPP have a weakness here: they block the cycle while they halt a running child, or even halt it on another thread. **AutoAPMS replaces these nodes**, which makes behaviors more reliable and halting consistent. You can use them like the originals. See [Halting](#halting) for details and for the few cases that still block.
 
 ### Boundaries
 
-The behavior executor ticks the tree in regular [cycles](./behavior-executor.md#execution-cycle), but it can't guarantee when a cycle is finished. It is an ordinary process: it allocates memory while it is running, and the operating system may interrupt it at any time. This leads to a simple rule: **if a task fails because a single cycle is late, it doesn't belong in a behavior tree.**
+The behavior executor ticks the tree in regular [cycles](./behavior-executor.md#execution-cycle). With carefully chosen nodes, these cycles are short. Like any ordinary process, however, the executor shares the computer with others, so a cycle may occasionally start or finish late. For making decisions, this usually doesn't matter. This leads to a simple rule: **if a task can't tolerate a single late cycle, it doesn't belong in a behavior tree.**
 
 <div class="autoapms-columns">
 
@@ -110,10 +122,10 @@ The behavior executor ticks the tree in regular [cycles](./behavior-executor.md#
 
 ::: danger ❌ Doesn't belong in a behavior tree
 
-- **Closed-loop control:** needs a short and constant period. Use a dedicated controller, e.g. with [ros2_control](../integration/ros2-control.md).
-- **Long computations:** delay all other nodes of the tree. Move them to a ROS 2 node and start them as an action.
+- **Closed-loop control:** needs a short and exactly constant period. Use a dedicated controller, e.g. with [ros2_control](../integration/ros2-control.md).
+- **Long computations:** take longer than a cycle. Move them to a ROS 2 node and start them as an action.
 - **Data processing:** the tree only looks at data once per cycle. Let a ROS 2 node process it, and only pass on the result.
-- **Safety functions:** must also work if the executor hangs or crashes. Use a system that doesn't depend on it.
+- **Safety functions:** must not depend on any other component. Use a separate system that is designed for them.
 
 :::
 
@@ -133,12 +145,14 @@ The tree is ticked exactly once per cycle. This determines how fast it can be:
 
 ### Requirements
 
+If you follow these rules, the cycles stay short and the behavior reacts in time:
+
 1. **Never wait in a tick.** Start something, return `RUNNING`, and check for the result in the next tick. This also applies to callbacks of tree nodes and to everything else that runs in the main loop.
 2. **Start and add behaviors before it matters.** Starting a behavior creates its tree and blocks the main loop until then: each node with a ROS 2 interface waits for its counterpart for up to `wait_timeout` (5 s by default). Adding a behavior with [`SetBehavior`](./behavior-executor.md#setbehavior) also happens in the main loop, so [preload the library](./behavior-executor.md#preloading-the-library) at startup instead.
 3. **Use fixed names for topics, services and actions.** If a name comes from the blackboard, the node can only connect when it is ticked. Then, `wait_timeout` blocks the tick.
 4. **Choose the interval deliberately.** It must be longer than the longest cycle and shorter than the reaction time you need. Measure the duration of the cycle on the target computer and under full load.
 5. **Limit every wait.** Set `request_timeout` in the [node manifest](./common-resources.md#behavior-tree-node-manifests), and use `Timeout` for everything that may take forever.
-6. **Expect the behavior tree to fail.** The executor may be delayed, blocked or terminated at any time. The components that carry out the tasks must know what to do if they don't receive any instructions, without the help of the tree.
+6. **Give every component a defined behavior of its own.** In a distributed system, connections can break and processes can end. A component that carries out tasks should know what to do if it doesn't receive any instructions, whatever the reason.
 7. **Keep other work away from the executor.** Its main loop also executes all other callbacks of the node. Don't connect Groot2 during operation (`groot2_port: -1`), because a breakpoint stops the tick.
 
 ### Long-Running Tasks
