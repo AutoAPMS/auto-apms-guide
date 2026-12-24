@@ -33,7 +33,9 @@ If your node doesn't need ROS 2 at all, you may also inherit from the lower leve
 Generally speaking, every single custom behavior tree node that you implement must be derived from [`BT::TreeNode`](https://github.com/BehaviorTree/BehaviorTree.CPP/blob/master/include/behaviortree_cpp/tree_node.h).
 
 ::: warning Asynchronous vs. Synchronous Nodes
-While all tree nodes that are related to ROS 2 work asynchronously, other nodes may implement algorithms that do synchronous calculations. However, you should think carefully when integrating synchronous nodes and make sure that they don't prevent other nodes from being executed for too long.
+While all tree nodes that are related to ROS 2 work asynchronously, other nodes may implement algorithms that do synchronous calculations. However, you should think carefully when integrating synchronous nodes and make sure that they don't prevent other nodes from being executed for too long. A behavior tree is only as [reliable](../concept/behavior-trees.md#reliability) as its nodes.
+
+If your node needs time to stop, or if it stops a running child itself, read [how to halt without blocking](../concept/behavior-trees.md#halting).
 :::
 
 AutoAPMS introduces a modular, plugin-based approach for distributing node implementations within the ROS 2 workspace. The C++ source code of behavior tree nodes is supposed to be compiled to a shared library which may be loaded dynamically to instantiate the corresponding classes. For keeping track of which node belongs to which library and where it is located, we incorporate the [ament resource index](https://github.com/ament/ament_index?tab=readme-ov-file). For loading and instantiating the node classes, we utilize [pluginlib](https://wiki.ros.org/pluginlib).

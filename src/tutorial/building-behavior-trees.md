@@ -3,7 +3,7 @@ order: 20
 ---
 # Building Behavior Trees
 
-Behavior trees are composed of nodes that can be considered clients to a specific function. They may for example request to execute a skill/task in order to query information or perform an action. So before you're able to build custom behavior trees, you must implement ROS 2 nodes that act as servers for the required functionality. Refer to our [guidelines](../concept/fundamentals.md#_1-implementing-skills) for implementing these.
+Behavior trees are composed of nodes that can be considered clients to a specific function. They may for example request to execute a skill/task in order to query information or perform an action. So before you're able to build custom behavior trees, you must implement ROS 2 nodes that act as servers for the required functionality. Refer to our [guidelines](../concept/fundamentals.md#about-implementing-skills) for implementing these.
 
 AutoAPMS comes with various [standard behavior tree nodes](../reference/behavior-tree-nodes.md) out of the box. As described by the previous tutorial, we also provide a powerful toolchain that allows users to [implement custom behavior tree nodes](./implementing-behavior-tree-nodes.md) according to the needs of the their respective applications.
 
@@ -15,6 +15,10 @@ This tutorial aims to demonstrate how users can actually build behavior trees an
 | [Programmatic Approach](#programmatic-approach) | Static type checking at compile time — Build automation — Essential for scripting | Behavior tree structure is less comprehensible — Source code quickly becomes difficult to understand |
 
 Both approaches are fundamentally different and should be chosen according to the behavior's use case or just based on personal preference.
+
+::: tip Compose your behaviors carefully
+Whichever approach you choose, the nodes determine how reliable the behavior is. Read [what belongs in a behavior tree](../concept/behavior-trees.md#boundaries), and use `While` and `Timeout` for [long-running tasks](../concept/behavior-trees.md#long-running-tasks).
+:::
 
 ## Graphical Approach
 

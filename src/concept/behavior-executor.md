@@ -83,10 +83,10 @@ In code, the inbox is a `rclcpp::executors::SingleThreadedExecutor` and emptying
 Never empty the inbox or halt a tree node from a thread of your own. If two threads empty the inbox at the same time, `rclcpp` throws an exception (`already spinning`) that usually ends the whole process. If your node needs a thread, let the thread only set a flag, and react to it in `tick()`.
 :::
 
-If your system must react in time, no node may delay this cycle. See [Behavior Trees in Real-Time Systems](./fundamentals.md#behavior-trees-in-real-time-systems) for what to consider.
+If your system must react in time, no node may delay this cycle. See [Behavior Trees in Real-Time Systems](./behavior-trees.md#behavior-trees-in-real-time-systems) for what to consider.
 
 ::: tip AutoAPMS replaces some nodes of BehaviorTree.CPP
-BehaviorTree.CPP's own `Timeout` breaks this rule, because it halts its child on a separate thread. `ReactiveSequence`, `ReactiveFallback`, `Parallel`, `WhileDoElse` and `Switch2` to `Switch6` stay on the thread, but they block it until a running child is halted. AutoAPMS replaces all of them with implementations that [halt without blocking](./fundamentals.md#halting). Names, ports and results are the same, and you don't have to register anything.
+BehaviorTree.CPP's own `Timeout` breaks this rule, because it halts its child on a separate thread. `ReactiveSequence`, `ReactiveFallback`, `Parallel`, `WhileDoElse` and `Switch2` to `Switch6` stay on the thread, but they block it until a running child is halted. AutoAPMS replaces all of them with implementations that [halt without blocking](./behavior-trees.md#halting). Names, ports and results are the same, and you don't have to register anything.
 
 `Timeout` is only as precise as the tick interval.
 :::
@@ -138,7 +138,7 @@ using CommandTreeExecutor = auto_apms_interfaces::action::CommandTreeExecutor;
 
 If the executor has been started in detached mode (`attach` = false), this action provides a possibility to still be able to control it. `TreeExecutorNode` implements a state machine that allows the user to resume, pause and stop the behavior tree execution dynamically. For starting it, the user must always use `StartTreeExecutor`. Sending an action goal that encapsulated a specific control command only works if the targeted executor is actually executing a tree. Otherwise, the goal request is rejected.
 
-Halting the execution of a behavior tree works [without blocking the main loop](./fundamentals.md#halting). It may take several cycles until all nodes are halted.
+Halting the execution of a behavior tree works [without blocking the main loop](./behavior-trees.md#halting). It may take several cycles until all nodes are halted.
 
 ::: warning
 For `TreeExecutorNode` to be able to process `CommandTreeExecutor` action goals, all behavior tree nodes to be ticked must be implemented asynchronously. Make sure to read [this guide](https://www.behaviortree.dev/docs/guides/asynchronous_nodes/#asynchronous-vs-synchronous) if you don't know what it means to "synchronously" or "asynchronously" execute a behavior tree.

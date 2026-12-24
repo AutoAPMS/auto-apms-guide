@@ -162,7 +162,7 @@ By "registering a node" we expose the class as a plugin resource and make it dis
   Type  | C++ | CMake
 --- | --- | ---
 **Server** | [`RCLCPP_COMPONENTS_REGISTER_NODE`](https://docs.ros.org/en/jazzy/p/rclcpp_components/generated/define_register__node__macro_8hpp_1a544e598f1116a756e7440b8ce8bc5296.html#c.RCLCPP_COMPONENTS_REGISTER_NODE) | [`rclcpp_components_register_node`](https://github.com/ros2/rclcpp/blob/jazzy/rclcpp_components/cmake/rclcpp_components_register_node.cmake) [`rclcpp_components_register_nodes`](https://github.com/ros2/rclcpp/blob/jazzy/rclcpp_components/cmake/rclcpp_components_register_nodes.cmake)
-**Client** | [`AUTO_APMS_BEHAVIOR_TREE_REGISTER_NODE`](https://autoapms.github.io/auto-apms/group__auto__apms__behavior__tree.html#ga5ce6f5e1249a2f980b0487ca8bb95c08) | [`auto_apms_behavior_tree_register_nodes`](../reference/cmake.md#auto-apms-behavior-tree-register-nodes)
+**Client** | [`AUTO_APMS_BEHAVIOR_TREE_REGISTER_NODE`](https://autoapms.github.io/auto-apms/group__auto__apms__behavior__tree.html#ga5ce6f5e1249a2f980b0487ca8bb95c08) | [`auto_apms_behavior_tree_register_nodes`](../reference/cmake.md#register-nodes)
 
 ## Create a Behavior
 
@@ -404,7 +404,7 @@ Congratulations! 🎉 You are now familiar with the general workflow of building
 
 ## Execute the Behavior
 
-Finally, we're going to demonstrate how our simple skill and the behavior tree we've just created can be deployed. Make sure that you [build and install AutoAPMS](../introduction/getting-started.md#setting-up-the-workspace) and your custom package which contains the source code for the example described above (we called it `my_package` before).
+Finally, we're going to demonstrate how our simple skill and the behavior tree we've just created can be deployed. Make sure that you [build and install AutoAPMS](../introduction/getting-started.md#installation) and your custom package which contains the source code for the example described above (we called it `my_package` before).
 
 ```bash [Terminal]
 colcon build --packages-up-to my_package --symlink-install

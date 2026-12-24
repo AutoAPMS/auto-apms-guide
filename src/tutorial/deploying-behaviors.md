@@ -156,6 +156,10 @@ def generate_launch_description():
 
 :::
 
+::: tip Does your system have to react in time?
+Then [load your behaviors at startup](../concept/behavior-executor.md#preloading-the-library) and choose the `tick_rate` deliberately. [These requirements](../concept/behavior-trees.md#requirements) tell you what else to consider.
+:::
+
 ## Interacting with the Executor
 
 Users may communicate with a spinning executor node by creating ROS 2 action clients and sending goals to the corresponding actions:

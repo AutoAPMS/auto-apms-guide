@@ -220,7 +220,7 @@ You should understand that registration options are directly associated with a p
 
 You may include an arbitrary number of nodes in a node manifest. It's also possible to use the same implementation (specify the same node class name) for different registration names. However, the node registration names within a node manifest must be unique.
 
-Only the `class_name` option is required. However, it can be inherited by populating `parent`. The example above shows the default values that will be used if any optional parameters are omitted. The node classes referred to by `class_name` must have been registered using [`auto_apms_behavior_tree_register_nodes`](../reference/cmake.md#auto-apms-behavior-tree-register-nodes) before the node manifest is parsed (specifying the node manifest in the same macro call is ok).
+Only the `class_name` option is required. However, it can be inherited by populating `parent`. The example above shows the default values that will be used if any optional parameters are omitted. The node classes referred to by `class_name` must have been registered using [`auto_apms_behavior_tree_register_nodes`](../reference/cmake.md#register-nodes) before the node manifest is parsed (specifying the node manifest in the same macro call is ok).
 
 ::: info Learn more 🎓
 Visit the tutorial [Implementing Behavior Tree Nodes: Adding Node Manifests](../tutorial/implementing-behavior-tree-nodes.md#adding-node-manifests) for more information about how to register a node manifest with the resource index.
