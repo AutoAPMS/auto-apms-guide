@@ -45,7 +45,7 @@ An inspection robot should go to a machine and take a picture of it. If its batt
 
 <InspectionTree>
 
-1. `Fallback` tries its children one after the other until one of them succeeds. It begins with `Sequence`.
+1. Every tick starts at the root and goes to `Fallback`, which tries its children one after the other until one of them succeeds. It begins with `Sequence`.
 2. `Sequence` goes through its children as long as they succeed. The first one, `ScriptCondition`, immediately returns **SUCCESS** if the battery is charged enough.
 3. `NavigateTo` is **RUNNING** until the robot has arrived at the machine. In the meantime, `Sequence` and `Fallback` are **RUNNING** as well.
 4. `TakePicture` may fail, so `RetryUntilSuccessful` gives it up to three attempts. If one of them succeeds, `Sequence` and `Fallback` return **SUCCESS**, and the inspection is done.
@@ -53,7 +53,7 @@ An inspection robot should go to a machine and take a picture of it. If its batt
 
 </InspectionTree>
 
-The animation shows a run in which all three attempts fail.
+The animation shows a run in which all three attempts fail. The statuses only change where the tick is. Between two ticks, only the robot moves. In reality, the ticks follow each other much faster, by default ten times per second.
 
 The tree uses all four types of nodes: `Fallback` and `Sequence` are control nodes, `RetryUntilSuccessful` is a decorator, `ScriptCondition` is a condition, and `NavigateTo` and `TakePicture` are actions. Only the two actions are specific to this robot, all other nodes are built in. `battery` is an entry of the **blackboard**, which the nodes of a tree use to exchange data. For simplicity, the node that writes it isn't shown.
 
