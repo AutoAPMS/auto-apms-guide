@@ -2,6 +2,10 @@
 order: 10
 sidebar: Behavior Trees
 ---
+<script setup>
+import InspectionTree from '../../.vitepress/theme/InspectionTree.vue'
+</script>
+
 # About Behavior Trees
 
 The [behavior tree paradigm](https://arxiv.org/abs/1709.00084) is commonly used in robotics for modeling transitions between different skills, actions or tasks (those terms are often used interchangeably). Behavior trees offer a flexible syntax for defining how to achieve a specific goal. Therefore, they are perfectly suited for creating robotic behaviors as well as for task planning. We adopt the C++ implementation offered by [BehaviorTree.CPP](https://www.behaviortree.dev/).
@@ -37,52 +41,45 @@ If a node is still **RUNNING** but no longer needed, its parent **halts** it. Fo
 
 ## Example
 
-With these definitions you are able to create complex task plans. For example, a behavior tree for a robot that transports objects may look like this:
+An inspection robot should go to a machine and take a picture of it. If its battery is low or if something fails, it should go to the charger instead. This behavior tree does exactly that:
 
-![Example behavior tree](./gryffindor_tree.png)
+<InspectionTree>
 
-The tree first determines the name of the robot. Then, it repeats four tasks one after the other until one of them fails: go to the first location, pick up an object, go to the second location and place the object. Each of these tasks takes a while, so its node is **RUNNING** in the meantime. The next one starts as soon as it returns **SUCCESS**.
+1. `Fallback` tries its children one after the other until one of them succeeds. It begins with `Sequence`.
+2. `Sequence` goes through its children as long as they succeed. The first one, `ScriptCondition`, immediately returns **SUCCESS** if the battery is charged enough.
+3. `NavigateTo` is **RUNNING** until the robot has arrived at the machine. In the meantime, `Sequence` and `Fallback` are **RUNNING** as well.
+4. `TakePicture` may fail, so `RetryUntilSuccessful` gives it up to three attempts. If one of them succeeds, `Sequence` and `Fallback` return **SUCCESS**, and the inspection is done.
+5. If any child of `Sequence` returns **FAILURE**, `Sequence` does so too. `Fallback` then ticks its second child, and the robot goes to the charger. When it has arrived, `Fallback` returns **SUCCESS**.
+
+</InspectionTree>
+
+The animation shows a run in which all three attempts fail.
+
+The tree uses all four types of nodes: `Fallback` and `Sequence` are control nodes, `RetryUntilSuccessful` is a decorator, `ScriptCondition` is a condition, and `NavigateTo` and `TakePicture` are actions. Only the two actions are specific to this robot, all other nodes are built in. `battery` is an entry of the **blackboard**, which the nodes of a tree use to exchange data. For simplicity, the node that writes it isn't shown.
 
 A behavior tree can also be represented using a specific [XML schema](https://www.behaviortree.dev/docs/learn-the-basics/xml_format) designed for storing exactly this information in a machine readable format. Most importantly, this makes behavior tree configurations **serializable**. Here is the XML for the tree above:
 
 ```xml
 <root BTCPP_format="4"
-      main_tree_to_execute="GryffindorTree">
+      main_tree_to_execute="Inspection">
 
-  <BehaviorTree ID="GetStudentName">
+  <BehaviorTree ID="Inspection">
     <Fallback>
       <Sequence>
-        <HasParameter parameter="bb.student"
-                      node=""/>
-        <GetParameterString parameter="bb.student"
-                            value="{student}"
-                            node=""/>
+        <ScriptCondition code="battery > 0.3"/>
+        <NavigateTo target="machine"/>
+        <RetryUntilSuccessful num_attempts="3">
+          <TakePicture/>
+        </RetryUntilSuccessful>
       </Sequence>
-      <Script code="student := default"/>
+      <NavigateTo target="charger"/>
     </Fallback>
-  </BehaviorTree>
-
-  <BehaviorTree ID="GryffindorTree">
-    <Sequence>
-      <SubTree ID="GetStudentName"
-               student="{student}"
-               default="potter"/>
-      <KeepRunningUntilFailure>
-        <SequenceWithMemory>
-          <NavigateToLocation robot="{student}"
-                              target="voldemort"/>
-          <PickObject robot="{student}"
-                      object=" "/>
-          <NavigateToLocation robot="{student}"
-                              target="dumbledore"/>
-          <PlaceObject robot="{student}"/>
-        </SequenceWithMemory>
-      </KeepRunningUntilFailure>
-    </Sequence>
   </BehaviorTree>
 
 </root>
 ```
+
+This tree checks the battery only once, before the robot sets off. [Long-Running Tasks](#long-running-tasks) shows how to keep an eye on it along the way.
 
 ## Behavior Trees in Real-Time Systems
 
@@ -106,7 +103,7 @@ The behavior executor ticks the tree in regular [cycles](./behavior-executor.md#
 
 <div class="autoapms-columns">
 
-::: tip ✅ Belongs in a behavior tree
+::: tip Belongs in a behavior tree
 
 - **Decisions:** choosing what to do next based on what is currently known
 - **Coordination:** running tasks one after the other, at the same time or as alternatives
@@ -115,7 +112,7 @@ The behavior executor ticks the tree in regular [cycles](./behavior-executor.md#
 
 :::
 
-::: danger ❌ Doesn't belong in a behavior tree
+::: danger Doesn't belong in a behavior tree
 
 - **Closed-loop control:** needs a short and exactly constant period. Use a dedicated controller, e.g. with [ros2_control](../integration/ros2-control.md).
 - **Long computations:** take longer than a cycle. [Move them to a ROS 2 node](./fundamentals.md#about-implementing-skills) and start them as an action.
@@ -159,14 +156,21 @@ Many tasks take far longer than one cycle, and they often have to be stopped ear
 | `While` | A condition is false | `SKIPPED` |
 | `Timeout` | The time is over | `FAILURE` |
 
+In the [example](#example) above, the robot doesn't notice if the battery gets low on the way, and it may take forever to reach the machine. With `While` and `Timeout`, it goes to the charger in both cases:
+
 ```xml
 <Fallback>
   <While code="battery > 0.3">
-    <Timeout msec="60000">
-      <DriveToGoal/>
-    </Timeout>
+    <Sequence>
+      <Timeout msec="60000">
+        <NavigateTo target="machine"/>
+      </Timeout>
+      <RetryUntilSuccessful num_attempts="3">
+        <TakePicture/>
+      </RetryUntilSuccessful>
+    </Sequence>
   </While>
-  <ReturnHome/>
+  <NavigateTo target="charger"/>
 </Fallback>
 ```
 
@@ -174,7 +178,7 @@ Use `While` instead of the precondition `_while`. Both do the same, but `_while`
 
 `While` evaluates its condition on every tick. The condition is a [script](https://www.behaviortree.dev/docs/guides/scripting), so the blackboard entries it uses must be updated while the child is running, for example by a subscriber node in a parallel branch. If the condition is false at the beginning, the child isn't started. Once `While` has begun to halt its child, it finishes doing so, even if the condition is true again.
 
-Both nodes are `RUNNING` until the child is halted. In this example, `ReturnHome` never starts while `DriveToGoal` is still being canceled. To use `While`, add `auto_apms_behavior_tree::behavior_tree_nodes` to the [node manifest](../tutorial/implementing-behavior-tree-nodes.md#referring-to-node-manifests) of your behavior. `Timeout` is always available.
+Both nodes are `RUNNING` until the child is halted. In this example, the robot never sets off to the charger while its way to the machine is still being canceled. To use `While`, add `auto_apms_behavior_tree::behavior_tree_nodes` to the [node manifest](../tutorial/implementing-behavior-tree-nodes.md#referring-to-node-manifests) of your behavior. `Timeout` is always available.
 
 ### Halting
 
