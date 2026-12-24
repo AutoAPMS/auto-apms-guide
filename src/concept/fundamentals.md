@@ -88,3 +88,122 @@ ROS 2 allows the user to implement [actions](https://docs.ros.org/en/jazzy/Conce
 AutoAPMS provides a convenient [action server wrapper](https://autoapms.github.io/auto-apms/classauto__apms__util_1_1ActionWrapper.html) that you may inherit from to create custom robot skills. It helps you with the troublesome process of asynchronously handling incoming requests. You simply have to overwrite the virtual methods according to the documentation. Refer to [`SimpleSkillServer`](../tutorial/creating-a-behavior-from-scratch.md#server) for an example.
 
 Creating skills using services or topic publishers/subscribers is much simpler. We don't provide any helpers in this case. Refer to the official ROS 2 tutorials for [writing a simple service](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Service-And-Client.html#write-the-service-node) respectively [writing a simple publisher and subscriber](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.html) if you need to learn more.
+
+## Behavior Trees in Real-Time Systems
+
+A real-time system must not only do the right thing, it must also do it in time. A behavior tree can be part of such a system if you know what it can guarantee, and if none of its nodes delays the [execution cycle](./behavior-executor.md#execution-cycle) of the behavior executor.
+
+### Boundaries
+
+**The behavior executor doesn't give hard real-time guarantees.** It runs in an ordinary process that allocates memory while it is running, and the operating system may interrupt it at any time. There is no guaranteed upper limit for the duration of a cycle. Therefore, only use a behavior tree for tasks that tolerate a late cycle:
+
+| Task | Belongs in | Reason |
+| :--- | :--- | :--- |
+| Deciding what to do next, sequences, reactions to events | Behavior tree | May be one cycle late |
+| Control loops | [ros2_control](../integration/ros2-control.md) or an autopilot | Need a short and constant cycle |
+| Long computations | A ROS 2 node of their own, started as an action | Would delay the cycle |
+| Protective reactions, e.g. an emergency stop | A system that works without the executor | Must also work if the behavior tree hangs or crashes |
+
+### Timing
+
+The tree is ticked exactly once per cycle. This determines how fast it can be:
+
+| Situation | Timing |
+| :--- | :--- |
+| A message arrives | The tree reacts in the next cycle, so it takes up to one [`tick_rate`](./behavior-executor.md#configuration-parameters) interval and the duration of the cycle |
+| A node calls a service or an action | At least one cycle, because the response is only read in the next one |
+| A `Sequence` or `Fallback` has children that finish immediately | All of them run in the same tick, so their durations add up. `AsyncSequence` and `AsyncFallback` run one of them per tick |
+| `Repeat`, `RetryUntilSuccessful` or `KeepRunningUntilFailure` has a child that finishes immediately | One repetition per cycle |
+| A cycle takes longer than the interval | The missed cycles are dropped. The executor doesn't catch up on them |
+
+### Requirements
+
+1. **Never wait in a tick.** Start something, return `RUNNING`, and check for the result in the next tick. This also applies to callbacks of tree nodes and to everything else that runs in the main loop.
+2. **Start and add behaviors before it matters.** Starting a behavior creates its tree and blocks the main loop until then: each node with a ROS 2 interface waits for its counterpart for up to `wait_timeout` (5 s by default). Adding a behavior with [`SetBehavior`](./behavior-executor.md#setbehavior) also happens in the main loop, so [preload the library](./behavior-executor.md#preloading-the-library) at startup instead.
+3. **Use fixed names for topics, services and actions.** If a name comes from the blackboard, the node can only connect when it is ticked. Then, `wait_timeout` blocks the tick.
+4. **Choose the interval deliberately.** It must be longer than the longest cycle and shorter than the reaction time you need. Measure the duration of the cycle on the computer of the robot and under full load.
+5. **Limit every wait.** Set `request_timeout` in the [node manifest](./common-resources.md#behavior-tree-node-manifests), and use `Timeout` for everything that may take forever.
+6. **Make the robot safe without the behavior tree.** Send a heartbeat from the main loop, and let another system intervene when it is missing. Use a separate timer for it. `onTick()` isn't suitable, because it isn't called while the tree is paused or being halted.
+7. **Keep other work away from the executor.** Its main loop also executes all other callbacks of the node. Don't connect Groot2 during operation (`groot2_port: -1`), because a breakpoint stops the tick.
+
+### Long-Running Tasks
+
+Tasks like driving to a goal take many cycles, and they often have to be stopped early. Halting them can take long as well, for example if the robot has to come to a stop first. In AutoAPMS, this doesn't block the cycle if you use the right nodes. **We recommend these two decorators for all long-running tasks in real-time systems:**
+
+| Node | Halts its child if | Then returns |
+| :--- | :--- | :--- |
+| `While` | A condition is false | `SKIPPED` |
+| `Timeout` | The time is over | `FAILURE` |
+
+```xml
+<Fallback>
+  <While code="battery > 0.3">
+    <Timeout msec="60000">
+      <DriveToGoal/>
+    </Timeout>
+  </While>
+  <ReturnHome/>
+</Fallback>
+```
+
+Use `While` instead of the precondition `_while`. Both do the same, but `_while` is built into BehaviorTree.CPP and blocks the cycle until the child is halted. If the condition isn't a script but a node, use `ReactiveSequence`.
+
+`While` evaluates its condition on every tick. The condition is a [script](https://www.behaviortree.dev/docs/guides/scripting), so the blackboard entries it uses must be updated while the child is running, for example by a subscriber node in a parallel branch. If the condition is false at the beginning, the child isn't started. Once `While` has begun to halt its child, it finishes doing so, even if the condition is true again.
+
+Both nodes are `RUNNING` until the child is halted. In this example, `ReturnHome` never starts while `DriveToGoal` is still being canceled. To use `While`, add `auto_apms_behavior_tree::behavior_tree_nodes` to the node manifest of your behavior. `Timeout` is always available.
+
+### Halting
+
+The node that halts its child decides whether the cycle is blocked in the meantime:
+
+| | `halt()` | `tryHalt()` |
+| :--- | :--- | :--- |
+| **Returns** | When everything is halted | Immediately, `true` once everything is halted |
+| **Main loop** | Blocked until then | Keeps running |
+| **Other branches of the tree** | Not ticked until then | Still ticked |
+| **Several running actions** | Canceled one after the other | Canceled at the same time |
+| **Used by** | The precondition `_while` | `While`, `Timeout`, `ReactiveSequence`, `ReactiveFallback`, `Parallel`, `WhileDoElse`, `Switch2` to `Switch6` and the behavior executor itself |
+
+With `halt()`, a single tick may last up to three times the `request_timeout` of each action node that is canceled: the node waits for the response to the goal, for the response to the cancel request and for the result. This is only acceptable if nothing depends on the cycle being on time.
+
+::: warning The heartbeat goes on, even if the robot doesn't stop
+If an action server doesn't respond, `halt()` blocks the main loop. A system that monitors it notices that the heartbeat is missing and can intervene. With `tryHalt()`, the heartbeat goes on, and only `request_timeout` limits how long the behavior tree waits. Afterwards, the tree continues, although the action might still be running. Set a short `request_timeout` for actions that move the robot.
+:::
+
+While one of these nodes is halting a child, it is `RUNNING` and doesn't tick its other children. For example, a `ReactiveFallback` only goes on when the child it interrupted is halted. If nothing needs time to halt, everything happens in the same tick, as in BehaviorTree.CPP.
+
+**Some nodes block nevertheless**, because they do their work while they are being halted. Avoid them above or within long-running tasks:
+
+- A node derived from `BT::ThreadedAction` waits until its thread is finished.
+- `Finally` ticks its cleanup for up to `halt_timeout_msec`.
+- `Finally` and `TryCatch` (with `catch_on_halt`) halt their cleanup right away if it isn't finished in time. If the cleanup is an action, they wait until it is canceled.
+
+#### Halting a Child in Your Own Node
+
+A control or decorator node that uses `tryHalt()` returns `RUNNING` until its child is halted and doesn't tick the child in the meantime. This is how `Timeout` does it:
+
+```cpp
+#include "auto_apms_behavior_tree_core/node.hpp"
+
+using auto_apms_behavior_tree::core::tryHalt;
+
+if (expired) {
+  if (!tryHalt(*child_node_)) return BT::NodeStatus::RUNNING;  // Try again in the next tick
+  resetChild();
+  return BT::NodeStatus::FAILURE;
+}
+```
+
+#### Writing a Node That Needs Time to Halt
+
+`RosActionNode` works with both functions, and you don't have to implement anything. If you write a node that waits for something else in `halt()`, let it inherit from one of the base classes for ROS 2 nodes, for example `RosActionNodeBase`, and override `prepareHalt()`. `tryHalt()` calls it once per tick until it returns `true`, and only then `halt()`:
+
+```cpp
+bool prepareHalt() override
+{
+  if (!stop_requested_) requestStop();  // Sets stop_requested_, which must be reset when the node starts again
+  return hasStopped();                  // Only checks, never waits
+}
+```
+
+`halt()` must still work on its own, because not every parent uses `tryHalt()`.
