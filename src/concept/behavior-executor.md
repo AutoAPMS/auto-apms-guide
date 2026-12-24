@@ -60,8 +60,8 @@ The behavior executor does all its work on a single thread. While a behavior tre
 
 ```mermaid
 flowchart LR
-    A["<b>1. Empty the inbox</b><br/>handle the messages<br/>for the tree nodes"] --> B["<b>2. Tick</b><br/>tick or halt<br/>the tree"]
-    B --> C["<b>3. Main loop</b><br/>serve the executor's own<br/>actions, services, parameters"]
+    A["<b>1. Empty the inbox</b><br/>handle messages<br/>for the tree nodes"] --> B["<b>2. Tick</b><br/>tick or halt<br/>the tree"]
+    B --> C["<b>3. Main loop</b><br/>serve actions, services<br/>and parameters"]
     C -- "next interval" --> A
     style B fill:#42b88333,stroke:#42b883
 ```
