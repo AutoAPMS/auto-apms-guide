@@ -220,3 +220,15 @@ article>.icon {
 .vp-doc .mermaid p {
     line-height: inherit;
 }
+
+/* Containers side by side on wide screens */
+.autoapms-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.autoapms-columns > .custom-block {
+    margin: 0;
+}
