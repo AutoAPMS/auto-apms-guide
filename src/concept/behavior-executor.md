@@ -3,7 +3,7 @@ order: 20
 ---
 # Behavior Executor
 
-The behavior executor or sometimes also referred to as behavior engine is a core concept of this project. Thanks to the generic [definition of behaviors](./fundamentals.md#behavior-definition) in AutoAPMS, it can be flexibly used to execute various categories of behaviors.
+The behavior executor or sometimes also referred to as behavior engine is a core concept of this project. Thanks to the generic [definition of behaviors](./fundamentals.md#understanding-behaviors) in AutoAPMS, it can be flexibly used to execute various categories of behaviors.
 
 Internally, the executor relies on behavior trees for task planning. Each request for starting a behavior leads to a behavior tree being created. It's up to the [build handler](#behavior-build-handler) to interpret the incoming request and build the behavior tree accordingly.
 
@@ -232,7 +232,7 @@ The service is enabled by default. Disable it with `enableSetBehaviorService(fal
 
 #### Preloading the Library
 
-The executor can fill its library at startup with installed [behaviors](./fundamentals.md#behavior-definition). List their resource identities in the `preload_behaviors` parameter. Each behavior is built with its own default build handler, so the build handler the executor loads stays the same. The entry point of the last behavior becomes the default entry point. If a behavior can't be added, the executor doesn't start.
+The executor can fill its library at startup with installed [behaviors](./fundamentals.md#understanding-behaviors). List their resource identities in the `preload_behaviors` parameter. Each behavior is built with its own default build handler, so the build handler the executor loads stays the same. The entry point of the last behavior becomes the default entry point. If a behavior can't be added, the executor doesn't start.
 
 After startup, trees are only added through `set_behavior`. List them with [`GetBehaviorLibrary`](#getbehaviorlibrary).
 
