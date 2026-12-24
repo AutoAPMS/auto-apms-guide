@@ -2,11 +2,11 @@
 order: 10
 sidebar: Behavior Trees
 ---
+# About Behavior Trees
+
 <script setup>
 import InspectionTree from '../../.vitepress/theme/InspectionTree.vue'
 </script>
-
-# About Behavior Trees
 
 The [behavior tree paradigm](https://arxiv.org/abs/1709.00084) is commonly used in robotics for modeling transitions between different skills, actions or tasks (those terms are often used interchangeably). Behavior trees offer a flexible syntax for defining how to achieve a specific goal. Therefore, they are perfectly suited for creating robotic behaviors as well as for task planning. We adopt the C++ implementation offered by [BehaviorTree.CPP](https://www.behaviortree.dev/).
 
@@ -16,12 +16,12 @@ This page explains what behavior trees consist of and how they are executed, and
 
 Generally speaking, behavior trees are composed of nodes (not ROS 2 nodes, but behavior tree specific nodes) that are assembled relative to each other's position. They are considered the building blocks of a behavior tree. Various different types of nodes have been defined by different research. We stick to the following definition:
 
-Node Type | Number of Children | Description
---- | :---: | ---
-**Control** | At least 1 | Passes the tick to its children based on certain rules and takes each child's result **status** into account.
-**Decorator** | Exactly 1 | Executes a certain function before or after passing the tick to its child.
-**Condition** | Exactly 0 | Used for determining if a certain condition is met or not.
-**Action** | Exactly 0 | Performs work in a synchronous or asynchronous manner.
+| Node Type | Number of Children | Description |
+| --- | :---: | --- |
+| **Control** | At least 1 | Passes the tick to its children based on certain rules and takes each child's result **status** into account. |
+| **Decorator** | Exactly 1 | Executes a certain function before or after passing the tick to its child. |
+| **Condition** | Exactly 0 | Used for determining if a certain condition is met or not. |
+| **Action** | Exactly 0 | Performs work in a synchronous or asynchronous manner. |
 
 As you can see, **Control** and **Decorator** nodes are allowed to have nodes as children, so there is a parent-child relation. This property makes behavior trees hierarchically structured.
 
@@ -29,11 +29,11 @@ As you can see, **Control** and **Decorator** nodes are allowed to have nodes as
 
 When we speak of "ticking" a behavior tree node, it means that we invoke the tick callback that is implemented by each node. By convention, the behavior tree propagates the tick from top to bottom and left to right and the invoked function always returns one of the following statuses:
 
-Status | Meaning
---- | ---
-**SUCCESS** or **FAILURE** | The node finished executing and the job either succeeded or failed.
-**RUNNING** | The node needs more time to determine the final result. This enables asynchronous execution.
-**SKIPPED** | Special status for indicating that the parent node should not tick this node and proceed to the next one.
+| Status | Meaning |
+| --- | --- |
+| **SUCCESS** or **FAILURE** | The node finished executing and the job either succeeded or failed. |
+| **RUNNING** | The node needs more time to determine the final result. This enables asynchronous execution. |
+| **SKIPPED** | Special status for indicating that the parent node should not tick this node and proceed to the next one. |
 
 A node whose task takes longer returns **RUNNING** instead of waiting. This way, the tree can take care of several things at once and react to changes in the meantime. The [behavior executor](./behavior-executor.md) ticks the tree again and again, until the node at the top returns a final result.
 
