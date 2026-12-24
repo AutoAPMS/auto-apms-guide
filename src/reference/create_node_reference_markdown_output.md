@@ -38,6 +38,7 @@
 | [Switch4](#switch4) | `None` | auto_apms_behavior_tree (BehaviorTree.CPP) |
 | [Switch5](#switch5) | `None` | auto_apms_behavior_tree (BehaviorTree.CPP) |
 | [Switch6](#switch6) | `None` | auto_apms_behavior_tree (BehaviorTree.CPP) |
+| [Timeout](#timeout) | `None` | auto_apms_behavior_tree (BehaviorTree.CPP) |
 | [TryCatch](#trycatch) | `None` | auto_apms_behavior_tree (BehaviorTree.CPP) |
 | [UnsetBlackboard](#unsetblackboard) | `None` | auto_apms_behavior_tree (BehaviorTree.CPP) |
 | [WaitValueUpdate](#waitvalueupdate) | `None` | auto_apms_behavior_tree (BehaviorTree.CPP) |
@@ -85,7 +86,7 @@
 | [SetTrigger](#settrigger) | `auto_apms_behavior_tree::SetTrigger` | auto_apms_behavior_tree |
 | [StartExecutor](#startexecutor) | `auto_apms_behavior_tree::StartExecutor` | auto_apms_behavior_tree |
 | [TerminateExecutor](#terminateexecutor) | `auto_apms_behavior_tree::TerminateExecutor` | auto_apms_behavior_tree |
-| [Timeout](#timeout) | `auto_apms_behavior_tree::Timeout` | auto_apms_behavior_tree |
+| [While](#while) | `auto_apms_behavior_tree::While` | auto_apms_behavior_tree |
 
 ## auto_apms_behavior_tree (BehaviorTree.CPP)
 
@@ -626,6 +627,20 @@
 | **case_5** | `std::string` | ❌ |  |
 | **case_6** | `std::string` | ❌ |  |
 | **variable** | `std::string` | ❌ |  |
+
+### Timeout
+
+**C++ Model:** `auto_apms_behavior_tree::Timeout`
+
+**Node Type:** `Decorator`
+
+**Description:** No description provided.
+
+#### Input Ports
+
+| Input Name | Type | Default Value | Description |
+| :--- | :---: | :---: | :--- |
+| **msec** | `unsigned int` | ❌ | After a certain amount of time, halt() the child if it is still running. |
 
 ### TryCatch
 
@@ -1519,18 +1534,18 @@
 | :--- | :---: | :---: | :--- |
 | **executor** | `std::string` | ❌ | Name of the executor to command. |
 
-### Timeout
+### While
 
-**Plugin Class:** `auto_apms_behavior_tree::Timeout`
+**Plugin Class:** `auto_apms_behavior_tree::While`
 
-**C++ Model:** `auto_apms_behavior_tree::Timeout`
+**C++ Model:** `auto_apms_behavior_tree::While`
 
 **Node Type:** `Decorator`
 
-**Description:** Halts its child and fails if the child is still running after a given time. Replaces the node of BehaviorTree.CPP, which halts its child on a separate thread
+**Description:** Ticks its child as long as a condition is true. Otherwise, the child is skipped or halted. In contrast to the precondition `_while`, the tick doesn't block until the child is halted
 
 #### Input Ports
 
 | Input Name | Type | Default Value | Description |
 | :--- | :---: | :---: | :--- |
-| **msec** | `unsigned int` | ❌ | Time in milliseconds after which the child is halted if it is still running. 0 disables it. |
+| **code** | `std::string` | ❌ | Condition that is evaluated on every tick. If it is false, the child is skipped or halted. |
