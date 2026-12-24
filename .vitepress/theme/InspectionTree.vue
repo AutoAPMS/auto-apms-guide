@@ -52,30 +52,34 @@ const visits = ticks.flatMap((tick, i) =>
   tick.split(' ').map((visit) => ({ node: visit[0], status: STATUS[visit[2]], step: Number(visit[3]), tick: i + 1 })),
 )
 
-const index = ref(0)
+// The tick stops at the root and where something changes. It passes all other nodes without stopping
+const stops = visits.flatMap((visit, i) => (visit.status || visit.node === 'T' ? [i] : []))
+
+const index = ref(0) // of the current stop
 const playing = ref(false)
 const state = computed(() => {
   const status: Record<string, string> = {}
   let step = 1
-  for (const visit of visits.slice(0, index.value + 1)) {
+  for (const visit of visits.slice(0, stops[index.value] + 1)) {
     if (visit.status) status[visit.node] = visit.status
     step = visit.step || step
   }
-  const { node, tick } = visits[index.value]
+  const { node, tick } = visits[stops[index.value]]
   const note = step < 3 ? 'Battery 80 %' : step === 4 ? `Attempt ${tick - 2}` : ''
   return { node, tick, status, step, note, way: status.C ? 'to-charger' : status.M ? 'to-machine' : '' }
 })
 
-const line = (from: Node, to: Node) => `M${from.x},${from.y} V${(from.y + to.y) / 2} H${to.x} V${to.y}`
-// The dot waits at the current node (longer if something changed there), then moves on to the next one
+const line = (way: Node[]) =>
+  way.map((to, i) => (i ? `V${(way[i - 1].y + to.y) / 2} H${to.x} V${to.y}` : `M${to.x},${to.y}`)).join(' ')
+const SPEED = 0.35 // of the dot, in units of the viewBox per ms
 const dot = computed(() => {
-  const visit = visits[index.value]
-  const next = visits[index.value + 1]
-  const wait = !next ? 4000 : visit.node === 'T' ? 1400 : visit.status ? 1100 : 0
+  const end = stops[index.value + 1] ?? visits.length
+  const way = [...visits, visits[0]].slice(stops[index.value], end + 1).map((visit) => nodes[visit.node])
+  const length = way.reduce((sum, to, i) => sum + (i && Math.abs(to.x - way[i - 1].x) + Math.abs(to.y - way[i - 1].y)), 0)
   return {
-    offsetPath: `path('${line(nodes[visit.node], nodes[next?.node ?? 'T'])}')`,
-    animationDelay: `${wait}ms`,
-    animationDuration: nodes[visit.node].parent === (next?.node ?? 'T') ? '250ms' : '500ms',
+    offsetPath: `path('${line(way)}')`,
+    animationDelay: end === visits.length ? '4s' : '1s',
+    animationDuration: `${length / SPEED}ms`,
   }
 })
 
@@ -106,9 +110,9 @@ onMounted(() => {
           <text class="caps" x="20" y="4.5">{{ label }}</text>
         </g>
         <template v-for="(node, id) in nodes" :key="id">
-          <path v-if="node.parent" class="edge" :class="state.status[id]" :d="line(nodes[node.parent], node)" />
+          <path v-if="node.parent" class="edge" :class="state.status[id]" :d="line([nodes[node.parent], node])" />
         </template>
-        <circle :key="index" class="dot" r="4.5" :style="dot" @animationend="index = (index + 1) % visits.length" />
+        <circle :key="index" class="dot" r="4.5" :style="dot" @animationend="index = (index + 1) % stops.length" />
         <g
           v-for="(node, id) in nodes"
           :key="id"
@@ -282,7 +286,7 @@ text {
 /* The robot moves on its own, independent of the ticks */
 .robot {
   transform: translate(190px, 388px);
-  animation: 6s ease-in-out forwards;
+  animation: 5s ease-in-out forwards;
 }
 
 .robot.to-machine {
@@ -316,7 +320,7 @@ text {
   fill: #2fcce0;
   filter: drop-shadow(0 0 4px #2fcce0);
   offset-rotate: 0deg;
-  animation: move ease-in-out both;
+  animation: move linear both;
 }
 
 @keyframes move {
@@ -329,10 +333,17 @@ text {
 }
 
 .ticked .base {
-  filter: drop-shadow(0 0 6px #2fcce0);
+  animation: glow 1s;
 }
 
-.paused :is(.dot, .robot) {
+@keyframes glow {
+  0%,
+  90% {
+    filter: drop-shadow(0 0 6px #2fcce0);
+  }
+}
+
+.paused :is(.dot, .robot, .base) {
   animation-play-state: paused;
 }
 
