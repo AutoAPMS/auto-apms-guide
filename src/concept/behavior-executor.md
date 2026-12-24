@@ -54,6 +54,61 @@ The executor can also live inside a ROS 2 node that already exists, for example 
 | `auto_apms_behavior_tree::OnlyInitialBlackboardParamsExecutorNode` | `bb.*` parameters at startup only |
 | `auto_apms_behavior_tree::OnlyInitialScriptingEnumParamsExecutorNode` | `enum.*` parameters at startup only |
 
+## Execution Cycle
+
+A behavior tree is ticked by a timer of the executor's ROS 2 node, once per [`tick_rate`](#configuration-parameters) interval. Two ROS 2 executors take part in this:
+
+- The **node's executor** spins the ROS 2 node. It runs the timer and serves the node's own interfaces, such as its actions, services and parameters.
+- The **tree node executor** is a separate `rclcpp::executors::SingleThreadedExecutor`. It runs only the callbacks of the behavior tree nodes: messages of their subscriptions, service responses, and the responses, feedback and results of their actions.
+
+Every cycle uses the tree node executor in the same order:
+
+```mermaid
+sequenceDiagram
+    participant N as Node's executor
+    participant W as Tree node executor
+    participant T as Behavior tree
+    Note over N,T: Start of the cycle (timer)
+    N->>W: 1. Collect: spin
+    Note over W: runs the callbacks of the tree nodes
+    W-->>N: no work left, or one interval has passed
+    N->>T: 2. Tick or halt
+    rect rgba(66, 184, 131, 0.2)
+    Note over W,T: Window open: tree nodes may spin
+    T->>W: spin until a response arrives (optional)
+    W-->>T: response or timeout
+    end
+    T-->>N: status of the tree
+    Note over N: 3. Wait: serves the node's own interfaces
+    Note over W: not spinning, messages are queued
+```
+
+| Phase | Tree node executor is used for | May a tree node spin it? |
+| :--- | :--- | :---: |
+| **1. Collect** | Running the callbacks of all tree nodes, so that the tick sees the latest data | ❌ |
+| **2. Tick or halt** | Whatever the tree nodes need. For example, an action node that is halted waits here until its goal is canceled | ✅ |
+| **3. Wait** | Nothing. New messages are processed in the next cycle | ❌ |
+
+A tree node gets the executor with `context_.getWaitablesExecutor()`. It may spin it inside `tick()` and `halt()`, but not inside a callback, because callbacks already run while the executor is spinning. Spin only for a short time and always with a timeout: until the tick returns, the tree isn't ticked again, and the thread can't serve the node's own interfaces.
+
+::: warning One thread only
+Only the thread that ticks the tree may use the tree node executor. If a second thread spins it at the same time, `rclcpp` throws an exception (`already spinning`) that usually ends the whole process.
+
+If you write your own node that uses threads, let the thread only set a flag, and react to it in `tick()`.
+:::
+
+::: tip AutoAPMS replaces `Timeout`
+BehaviorTree.CPP's own `Timeout` breaks this rule, because it halts its child on a separate timer thread. AutoAPMS therefore excludes it and provides a node with the same name and the same `msec` port, which checks the time and halts its child during the tick:
+
+```xml
+<Timeout msec="5000">
+  <MyActionNode/>
+</Timeout>
+```
+
+The timeout is therefore only as precise as the tick interval. Unlike the nodes that come with BehaviorTree.CPP, this one must be registered: add `auto_apms_behavior_tree::behavior_tree_nodes` to the node manifest of your behavior. Otherwise the tree can't be built (`Node not recognized: Timeout`).
+:::
+
 ## ROS 2 Interfaces
 
 `TreeExecutorNode` offers two ROS 2 actions and three services for communicating with it. Custom executors offer the same interfaces, depending on the class they derive from and the [executor options](#executor-options).
