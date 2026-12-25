@@ -146,7 +146,12 @@ article>.icon {
 
 .autoapms-demo img {
     width: 100%;
-    border-radius: 12px;
+}
+
+/* Graphics that exist in two versions. With loading="lazy", only the visible one is loaded */
+html.dark .on-light,
+html:not(.dark) .on-dark {
+    display: none;
 }
 
 .autoapms-video {

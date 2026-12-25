@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-// Animates one run of the example tree on the page about behavior trees, in the style of autoapms_demo.svg. The slot
+// Animates one run of the example tree on the page about behavior trees, in the style of autoapms_demo_stage.svg. The slot
 // holds the explanation as an ordered list. The list item with the number of the current step stands out.
 const ICONS = {
   root: 'M9 4h6v5H9zM3 15h6v5H3zM15 15h6v5h-6zM12 9v3M6 15v-3h12v3',

@@ -23,7 +23,8 @@ AutoAPMS is a **heavily extensible** development framework for **behavior-based 
 
 <!-- markdown-link-check-disable -->
 <div class="autoapms-demo">
-  <img src="/images/autoapms_demo.svg" alt="AutoAPMS in short: an online request reaches a build handler plugin, the adapter to the executor, which composes a behavior tree from node plugins and a nested behavior that joins as one block; the executor runs it and the leaves act through ROS 2. First with built-in plugins, then with an application-specific build handler, nodes and nested behavior">
+  <img class="on-dark" loading="lazy" src="/images/autoapms_demo_stage.svg" alt="AutoAPMS in short: an online request reaches a build handler plugin, the adapter to the executor, which composes a behavior tree from node plugins and a nested behavior that joins as one block; the executor runs it and the leaves act through ROS 2. First with built-in plugins, then with an application-specific build handler, nodes and nested behavior">
+  <img class="on-light" loading="lazy" src="/images/autoapms_demo_stage_light.svg" alt="AutoAPMS in short: an online request reaches a build handler plugin, the adapter to the executor, which composes a behavior tree from node plugins and a nested behavior that joins as one block; the executor runs it and the leaves act through ROS 2. First with built-in plugins, then with an application-specific build handler, nodes and nested behavior">
 </div>
 <!-- markdown-link-check-enable -->
 

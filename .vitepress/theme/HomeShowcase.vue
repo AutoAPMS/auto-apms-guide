@@ -2,14 +2,8 @@
 import { withBase } from 'vitepress'
 import BuildTurtle from './BuildTurtle.vue'
 
-// autoapms_demo_stage.svg is autoapms_demo.svg (the README animation) without its background group (card fill, dot
-// grid and edge bar). This section draws its own background across the full width, so the animation has no edges.
-// autoapms_demo_stage_light.svg only differs in its colors. After changing the animation, create it again in
-// src/public/images (white only remains on the tiles with the brand gradient):
-//   sed -e 's/#93a1b6/#5d6a80/g; s/#7f8da6/#5d6a80/g; s/#445472/#94a1b6/g; s/#2c3953/#c9d1de/g; s/#2fcce0/#06859b/g' \
-//       -e 's/#121a28/#f6f6f7/g; s/#111a28/#f6f6f7/g; s/#0f1622/#ffffff/g; s/#0d131e/#ffffff/g; s/#e2e8f0/#1b2434/g' \
-//       -e 's/;#ffffff;/;#1b2434;/g; s/rx="9" fill="none" stroke="#ffffff"/rx="9" fill="none" stroke="#1b2434"/' \
-//       autoapms_demo_stage.svg > autoapms_demo_stage_light.svg
+// The animation has no background of its own. tools/make_demo_animation.py in AutoAPMS/auto-apms generates both versions,
+// and the README of that repository also uses them.
 </script>
 
 <template>
@@ -99,11 +93,6 @@ import BuildTurtle from './BuildTurtle.vue'
   --button: rgba(255, 255, 255, 0.04);
   --button-border: rgba(255, 255, 255, 0.14);
   --glow: 0.24;
-}
-
-.dark .on-light,
-html:not(.dark) .on-dark {
-  display: none;
 }
 
 @media (min-width: 640px) {

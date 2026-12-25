@@ -1,22 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="AutoAPMS: an online request reaches a build handler plugin, the adapter to the executor; it composes a behavior tree from node plugins and a nested behavior that joins as one block, the executor runs it and the leaves act through ROS 2. First with built-in plugins, then with an application-specific build handler and nodes.">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b0f17"/>
-      <stop offset="1" stop-color="#121a29"/>
-    </linearGradient>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#d0488a"/>
       <stop offset="1" stop-color="#22b6c8"/>
     </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#c2387a"/>
-      <stop offset="1" stop-color="#22a6b8"/>
-    </linearGradient>
-    <clipPath id="card"><rect x="0" y="0" width="1200" height="430" rx="14"/></clipPath>
     <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
-    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="12" cy="12" r="1.1" fill="#ffffff" fill-opacity="0.07"/>
-    </pattern>
   </defs>
   <rect x="35.0" y="23.0" width="38" height="38" rx="6" fill="#121a28" stroke="#93a1b6" stroke-width="2.6"></rect><circle cx="54" cy="42" r="7.464285714285714" fill="#93a1b6"/>
   <path d="M85.55 49V36.58H91.33Q94.22 36.58 94.22 39.47V40.63Q94.22 41.24 93.86 41.67L93.23 42.43L93.99 43.06Q94.58 43.54 94.58 44.5V46.11Q94.58 49 91.69 49ZM87.6 47.14H91.65Q92.53 47.14 92.53 46.27V44.35Q92.53 43.48 91.65 43.48H87.6ZM87.6 41.62H91.29Q92.17 41.62 92.17 40.74V39.31Q92.17 38.44 91.29 38.44H87.6Z M99.31 46.11V36.58H101.36V46.27Q101.36 47.14 102.24 47.14H105.95Q106.82 47.14 106.82 46.27V36.58H108.88V46.11Q108.88 49 105.98 49H102.2Q99.31 49 99.31 46.11Z M114.07 49V36.58H116.12V49Z M121.42 49V36.58H123.47V47.14H129.18V49Z M132.24 38.44V36.58H142.21V38.44H138.25V49H136.2V38.44Z M152.91 49V36.58H154.97V49Z M160.26 49V36.58H162.51L168.23 45.7V36.58H170.28V49H168.04L162.31 39.88V49Z" fill="#7f8da6"/>
