@@ -95,7 +95,7 @@ onMounted(() => {
         <svg viewBox="0 0 24 24"><path :d="playing ? 'M9 6v12M15 6v12' : 'M8 5.5l10 6.5-10 6.5z'" /></svg>
       </button>
       <svg
-        viewBox="0 0 700 444"
+        viewBox="15 10 685 424"
         role="img"
         aria-label="Behavior tree of the inspection robot. The Fallback at the top has two children: a Sequence and the action NavigateTo charger. The Sequence has three children: the condition battery > 0.3, the action NavigateTo machine and the decorator RetryUntilSuccessful, which contains the action TakePicture."
       >
@@ -143,7 +143,7 @@ onMounted(() => {
                 <ellipse v-for="[x, y] in [[3.6, -5.2], [3.6, 5.2], [-3.6, -5.2], [-3.6, 5.2]]" :key="`${x},${y}`" :cx="x" :cy="y" rx="2" ry="1.3" />
                 <circle cx="8.2" r="2.6" />
               </g>
-              <ellipse rx="7" ry="5.6" fill="url(#inspection-accent)" stroke="#0b0f17" />
+              <ellipse rx="7" ry="5.6" class="shell" fill="url(#inspection-accent)" />
             </g>
           </g>
         </g>
@@ -154,33 +154,50 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* The same dark card in both appearances, like the other AutoAPMS graphics */
+.run {
+  --text: var(--vp-c-text-1);
+  --muted: #5d6a80;
+  --line: #d3dae5;
+  --line-active: #94a1b6;
+  --running: #1b2434;
+  --success: #06859b;
+  --failure: #cf2766;
+  --idle-opacity: 0.6;
+}
+
+.dark .run {
+  --text: #e6ebf3;
+  --muted: #93a0b7;
+  --line: #2c3953;
+  --line-active: #445472;
+  --running: #ffffff;
+  --success: #2fcce0;
+  --failure: #f35388;
+  --idle-opacity: 0.45;
+}
+
 .figure {
   position: relative;
   margin: 24px 0;
-  padding: 16px;
-  border-radius: 12px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1.5px) 0 0 / 24px 24px,
-    linear-gradient(135deg, #0b0f17, #121a29);
   font-family: var(--autoapms-font-display);
 }
 
 @media (max-width: 639px) {
   .figure {
     margin-inline: -16px;
-    padding: 8px;
   }
 }
 
 .figure > svg {
   display: block;
   width: 100%;
+  overflow: visible;
 }
 
 button {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 0;
+  right: 0;
   padding: 6px;
 }
 
@@ -190,7 +207,7 @@ button svg {
 
 svg path {
   fill: none;
-  stroke: #7f8da6;
+  stroke: var(--muted);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -198,39 +215,39 @@ svg path {
 }
 
 button:hover path {
-  stroke: #ffffff;
+  stroke: var(--running);
 }
 
 .running {
-  --c: #ffffff;
+  --c: var(--running);
 }
 
 .success {
-  --c: #2fcce0;
+  --c: var(--success);
 }
 
 .failure {
-  --c: #f35388;
+  --c: var(--failure);
 }
 
 svg .edge {
-  stroke: #2c3953;
+  stroke: var(--line);
   stroke-width: 2.6;
 }
 
 svg .edge.running,
 svg .edge.success,
 svg .edge.failure {
-  stroke: #445472;
+  stroke: var(--line-active);
 }
 
 .base {
-  fill: #121a28;
+  fill: var(--vp-c-bg);
 }
 
 .tile {
-  fill: #121a28;
-  stroke: var(--c, #445472);
+  fill: var(--vp-c-bg-soft);
+  stroke: var(--c, var(--line-active));
   stroke-width: 2.6;
   transition: stroke 0.3s, fill-opacity 0.3s;
 }
@@ -241,26 +258,29 @@ svg .edge.failure {
 }
 
 .node .tile.custom {
-  fill-opacity: 0.45;
+  fill-opacity: var(--idle-opacity);
 }
 
 .node:is(.running, .success, .failure) .tile.custom {
   fill-opacity: 1;
 }
 
-.node:is(.running, .success, .failure) .icon,
+.node:is(.running, .success, .failure) .icon {
+  stroke: var(--running);
+}
+
 .node .custom + .icon {
   stroke: #ffffff;
 }
 
 text {
-  fill: #a3aec2;
+  fill: var(--muted);
 }
 
 .name {
   font-size: 17px;
   font-weight: 600;
-  fill: #e6ebf3;
+  fill: var(--text);
 }
 
 .info {
@@ -272,7 +292,7 @@ text {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  fill: var(--c, #7f8da6);
+  fill: var(--c, var(--muted));
 }
 
 .scene {
@@ -280,7 +300,7 @@ text {
 }
 
 .scene > circle {
-  fill: #445472;
+  fill: var(--line-active);
 }
 
 /* The robot moves on its own, independent of the ticks */
@@ -312,13 +332,17 @@ text {
   }
 }
 
+.shell {
+  stroke: var(--vp-c-bg);
+}
+
 .robot .caps {
-  fill: #e6ebf3;
+  fill: var(--text);
 }
 
 .dot {
-  fill: #2fcce0;
-  filter: drop-shadow(0 0 4px #2fcce0);
+  fill: var(--success);
+  filter: drop-shadow(0 0 4px var(--success));
   offset-rotate: 0deg;
   animation: move linear both;
 }
@@ -339,7 +363,7 @@ text {
 @keyframes glow {
   0%,
   90% {
-    filter: drop-shadow(0 0 6px #2fcce0);
+    filter: drop-shadow(0 0 6px var(--success));
   }
 }
 
