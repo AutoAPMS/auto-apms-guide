@@ -13,7 +13,8 @@ The illustration below should give you an idea of how to apply the framework to 
 
 <!-- markdown-link-check-disable -->
 <div class="autoapms-arch">
-  <img src="/images/autoapms_architecture.svg" alt="AutoAPMS architecture: the application sits on AutoAPMS, which connects BehaviorTree.CPP and ROS 2">
+  <img class="on-dark" loading="lazy" src="/images/autoapms_architecture.svg" alt="AutoAPMS architecture: the application sits on AutoAPMS, which connects BehaviorTree.CPP and ROS 2">
+  <img class="on-light" loading="lazy" src="/images/autoapms_architecture_light.svg" alt="AutoAPMS architecture: the application sits on AutoAPMS, which connects BehaviorTree.CPP and ROS 2">
 </div>
 <!-- markdown-link-check-enable -->
 
