@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="800" viewBox="0 0 760 800" role="img" aria-label="Release flow of AutoAPMS: the maintainer starts the release, merges the release pull request and optionally approves the rosdistro step; GitHub Actions prepares, tags, publishes, notifies the integrations and runs bloom">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#111827"/></linearGradient><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7685"/></marker></defs>
-<rect width="760" height="800" rx="12" fill="url(#bg)"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7685"/></marker></defs>
 <g font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
 <g stroke="#263040"><line x1="260" y1="28" x2="260" y2="780"/><line x1="504" y1="28" x2="504" y2="780"/><line x1="24" y1="70" x2="736" y2="70"/></g>
 <text x="140" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#9aa4b2">Maintainer</text>

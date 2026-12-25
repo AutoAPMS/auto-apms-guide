@@ -10,7 +10,8 @@ Releases run in two GitHub Actions workflows of the core repository. The maintai
 
 <!-- markdown-link-check-disable -->
 <div class="autoapms-figure">
-  <img src="/images/release_flow.svg" alt="Release flow: the maintainer starts the release, edits the notes and merges the release pull request, and optionally approves the rosdistro step. GitHub Actions prepares the release, tags it and publishes the GitHub release, which Zenodo archives, notifies the integration repositories, which build from source at the tag, and runs bloom-release, which pushes to the release repository and opens the rosdistro pull requests">
+  <img class="on-dark" loading="lazy" src="/images/release_flow.svg" alt="Release flow: the maintainer starts the release, edits the notes and merges the release pull request, and optionally approves the rosdistro step. GitHub Actions prepares the release, tags it and publishes the GitHub release, which Zenodo archives, notifies the integration repositories, which build from source at the tag, and runs bloom-release, which pushes to the release repository and opens the rosdistro pull requests">
+  <img class="on-light" loading="lazy" src="/images/release_flow_light.svg" alt="Release flow: the maintainer starts the release, edits the notes and merges the release pull request, and optionally approves the rosdistro step. GitHub Actions prepares the release, tags it and publishes the GitHub release, which Zenodo archives, notifies the integration repositories, which build from source at the tag, and runs bloom-release, which pushes to the release repository and opens the rosdistro pull requests">
 </div>
 <!-- markdown-link-check-enable -->
 

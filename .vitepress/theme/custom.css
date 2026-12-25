@@ -218,7 +218,6 @@ html:not(.dark) .on-dark {
 .autoapms-figure img {
     width: 100%;
     max-width: 760px;
-    border-radius: 12px;
 }
 
 /* Mermaid sizes its boxes for its own line height. The larger one of the page's paragraphs would clip the text */
