@@ -323,7 +323,7 @@ onBeforeUnmount(() => {
             </g>
             <path d="M -7 0 L -9.5 0" stroke="#93a1b6" stroke-width="1.6" stroke-linecap="round" />
             <circle cx="8.2" cy="0" r="2.6" fill="#93a1b6" />
-            <ellipse rx="7" ry="5.6" fill="url(#turtle-brand)" stroke="#0b0f17" stroke-width="1" />
+            <ellipse class="shell" rx="7" ry="5.6" fill="url(#turtle-brand)" />
             <path d="M -3 -3 L 0 -1 L 3 -3 M -3 3 L 0 1 L 3 3 M 0 -1 L 0 1" stroke="#ffffff" stroke-opacity="0.45"
               stroke-width="0.8" fill="none" />
           </svg>
@@ -379,7 +379,7 @@ onBeforeUnmount(() => {
   left: -13px;
   width: 26px;
   height: 26px;
-  border: 1.5px solid #2fcce0;
+  border: 1.5px solid var(--vp-c-brand-1);
   border-radius: 50%;
   opacity: 0;
 }
@@ -414,6 +414,10 @@ onBeforeUnmount(() => {
     transform: scale(1.8);
     opacity: 0;
   }
+}
+
+.shell {
+  stroke: var(--vp-c-bg);
 }
 
 /* Legs paddle only while walking */

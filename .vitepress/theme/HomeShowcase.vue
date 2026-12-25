@@ -4,6 +4,12 @@ import BuildTurtle from './BuildTurtle.vue'
 
 // autoapms_demo_stage.svg is autoapms_demo.svg (the README animation) without its background group (card fill, dot
 // grid and edge bar). This section draws its own background across the full width, so the animation has no edges.
+// autoapms_demo_stage_light.svg only differs in its colors. After changing the animation, create it again in
+// src/public/images (white only remains on the tiles with the brand gradient):
+//   sed -e 's/#93a1b6/#5d6a80/g; s/#7f8da6/#5d6a80/g; s/#445472/#94a1b6/g; s/#2c3953/#c9d1de/g; s/#2fcce0/#06859b/g' \
+//       -e 's/#121a28/#f6f6f7/g; s/#111a28/#f6f6f7/g; s/#0f1622/#ffffff/g; s/#0d131e/#ffffff/g; s/#e2e8f0/#1b2434/g' \
+//       -e 's/;#ffffff;/;#1b2434;/g; s/rx="9" fill="none" stroke="#ffffff"/rx="9" fill="none" stroke="#1b2434"/' \
+//       autoapms_demo_stage.svg > autoapms_demo_stage_light.svg
 </script>
 
 <template>
@@ -11,8 +17,6 @@ import BuildTurtle from './BuildTurtle.vue'
     <div class="stage" aria-hidden="true">
       <div class="glow glow-pink" />
       <div class="glow glow-cyan" />
-      <div class="line line-top" />
-      <div class="line line-bottom" />
     </div>
     <div class="fx" aria-hidden="true">
       <BuildTurtle avoid=".container" />
@@ -28,9 +32,14 @@ import BuildTurtle from './BuildTurtle.vue'
         Deciding which behavior runs, running it and acting on the robot are separate parts that talk ROS 2, so each
         runs on any machine in the network: a companion computer, a ground station or one of several robots.
       </p>
+      <!-- Only the visible one is loaded -->
       <img
+        v-for="mode in ['dark', 'light']"
+        :key="mode"
         class="animation"
-        :src="withBase('/images/autoapms_demo_stage.svg')"
+        :class="`on-${mode}`"
+        loading="lazy"
+        :src="withBase(mode === 'dark' ? '/images/autoapms_demo_stage.svg' : '/images/autoapms_demo_stage_light.svg')"
         width="1200"
         height="430"
         alt="AutoAPMS in short: an online request reaches a build handler plugin, the adapter to the executor, which composes a behavior tree from node plugins and a nested behavior that joins as one block; the executor runs it and the leaves act through ROS 2. First with built-in plugins, then with an application-specific build handler, nodes and nested behavior"
@@ -62,16 +71,39 @@ import BuildTurtle from './BuildTurtle.vue'
 </template>
 
 <style scoped>
-/* The stage uses the animation's own colors in both appearances: its labels are drawn for a dark background */
 .home-showcase {
-  --stage-top: #0b0f17;
-  --stage-bottom: #121a29;
+  --stage: var(--vp-c-bg);
+  --text: var(--vp-c-text-1);
+  --muted: var(--vp-c-text-2);
+  --title: linear-gradient(120deg, #1b2434 30%, #5d6a80 100%);
+  --strong: linear-gradient(120deg, #d92f6e, #06859b);
+  --number: var(--vp-c-text-3);
+  --button: var(--vp-c-bg);
+  --button-border: var(--vp-c-divider);
+  --glow: 0.16;
   position: relative;
   isolation: isolate;
   margin: 32px 0 24px;
   padding: 72px 24px 64px;
   overflow: hidden;
-  color: #e6ebf3;
+  color: var(--text);
+}
+
+.dark .home-showcase {
+  --stage: var(--vp-c-bg-soft);
+  --text: #e6ebf3;
+  --muted: #a3aec2;
+  --title: linear-gradient(120deg, #ffffff 30%, #b9c4d6 100%);
+  --strong: linear-gradient(120deg, #f35388, #2fcce0);
+  --number: rgba(255, 255, 255, 0.4);
+  --button: rgba(255, 255, 255, 0.04);
+  --button-border: rgba(255, 255, 255, 0.14);
+  --glow: 0.24;
+}
+
+.dark .on-light,
+html:not(.dark) .on-dark {
+  display: none;
 }
 
 @media (min-width: 640px) {
@@ -86,16 +118,12 @@ import BuildTurtle from './BuildTurtle.vue'
   }
 }
 
+/* Fades in and out, so that the section has no edges */
 .stage {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, var(--stage-top) 0%, var(--stage-bottom) 100%);
-}
-
-/* On the dark landing page the page itself is the stage color: fade the band in and out instead of showing edges */
-.dark .stage {
-  background: var(--stage-bottom);
+  background: var(--stage);
   mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
 }
@@ -114,7 +142,7 @@ import BuildTurtle from './BuildTurtle.vue'
   max-width: 840px;
   aspect-ratio: 1;
   background: radial-gradient(closest-side, var(--c) 0%, transparent 100%);
-  opacity: 0.24;
+  opacity: var(--glow);
 }
 
 .glow-pink {
@@ -127,27 +155,6 @@ import BuildTurtle from './BuildTurtle.vue'
   --c: #1dcbe2;
   right: -20%;
   bottom: -20%;
-}
-
-.line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, #d0488a 30%, #22b6c8 70%, transparent 100%);
-  opacity: 0.55;
-}
-
-.line-top {
-  top: 0;
-}
-
-.line-bottom {
-  bottom: 0;
-}
-
-.dark .line {
-  display: none;
 }
 
 .container {
@@ -167,7 +174,7 @@ import BuildTurtle from './BuildTurtle.vue'
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  background: linear-gradient(120deg, #ffffff 30%, #b9c4d6 100%);
+  background: var(--title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -184,13 +191,13 @@ import BuildTurtle from './BuildTurtle.vue'
   max-width: 720px;
   font-size: 16px;
   line-height: 1.65;
-  color: #a3aec2;
+  color: var(--muted);
 }
 
 .lead strong {
   font-family: var(--autoapms-font-display);
   font-weight: 700;
-  background: linear-gradient(120deg, #f35388, #2fcce0);
+  background: var(--strong);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -245,7 +252,7 @@ import BuildTurtle from './BuildTurtle.vue'
   font-family: var(--autoapms-font-display);
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--number);
 }
 
 .layer-tag {
@@ -267,14 +274,14 @@ import BuildTurtle from './BuildTurtle.vue'
   font-family: var(--autoapms-font-display);
   font-size: 18px;
   font-weight: 700;
-  color: #e6ebf3;
+  color: var(--text);
 }
 
 .layer p {
   margin: 6px 0 0;
   font-size: 14px;
   line-height: 1.55;
-  color: #a3aec2;
+  color: var(--muted);
 }
 
 .links {
@@ -290,18 +297,18 @@ import BuildTurtle from './BuildTurtle.vue'
   align-items: center;
   gap: 6px;
   padding: 8px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--button-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--button);
   font-size: 14px;
   font-weight: 600;
-  color: #e6ebf3;
+  color: var(--text);
   text-decoration: none;
   transition: border-color 0.25s, background-color 0.25s;
 }
 
 .link span {
-  color: #2fcce0;
+  color: var(--vp-c-brand-1);
   transition: transform 0.25s;
 }
 
