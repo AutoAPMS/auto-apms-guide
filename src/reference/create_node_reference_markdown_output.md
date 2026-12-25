@@ -166,7 +166,7 @@
 
 | Input Name | Type | Default Value | Description |
 | :--- | :---: | :---: | :--- |
-| **halt_timeout_msec** | `unsigned int` | 0 | When halted, how long to keep ticking cleanup before halting it unfinished, in milliseconds. 10 (the tick period) or less: a single tick, which cuts an asynchronous cleanup short. Above 10, halt() blocks the halting parent, and any enclosing Timeout, for up to this long, and nested Finally nodes add up; halts from another thread get a single tick. Keep it short |
+| **halt_timeout_msec** | `unsigned int` | 0 | Maximum time [ms] the cleanup may take if this node is halted. Then, the cleanup is halted as well. 0 = no limit. |
 
 ### ForceFailure
 
