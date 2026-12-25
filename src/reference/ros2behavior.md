@@ -122,11 +122,12 @@ ros2 behavior run [behavior] [options]
 | `--blackboard [key:=value ...]` | Blackboard variables to pass to the behavior tree. |
 | `--tick-rate <float>` | Tick rate for the behavior tree in seconds. |
 | `--groot2-port <int>` | Port for Groot2 visualization (disabled by default). |
+| `--groot2-address <string>` | Address Groot2 can connect to (default: `127.0.0.1`, which only allows Groot2 on the same machine). Use `"*"` to allow all others, but note that the connection isn't protected. |
 | `--state-change-logger` | Enable the state change logger (flag). |
 | `--logging <level>` | Set logger level (debug, info, warn, error, fatal). |
 | `-n`, `--namespace <string>` | ROS 2 namespace of the executor node. Relative names used by the behavior, e.g. topics and action servers, resolve against it. |
 | `--node-name <string>` | Name of the executor node (default: `run_behavior`). |
-| `-e`, `--executor <string>` | Name of a running executor node. The command sets its parameters according to `--blackboard`, `--tick-rate`, `--groot2-port`, `--state-change-logger` and `--logging` (unset options keep the current values) and sends the behavior to its `<executor>/start` action. |
+| `-e`, `--executor <string>` | Name of a running executor node. The command sets its parameters according to `--blackboard`, `--tick-rate`, `--groot2-port`, `--groot2-address`, `--state-change-logger` and `--logging` (unset options keep the current values) and sends the behavior to its `<executor>/start` action. |
 | `--start-action <string>` | `StartTreeExecutor` action of a running executor (default with `--executor`: `<executor>/start`). Without `--executor`, no parameters are set, e.g. for executors that don't offer them. |
 | `--clear-blackboard` | Clear the blackboard of the running executor before execution (requires `--executor`). |
 
@@ -186,11 +187,12 @@ ros2 behavior send <action_name> [behavior] [options]
 | `--build-handler <namespace>::<class_name>` | Build handler to load (overrides build handler associated with `behavior` if given). Use `library` to start a tree that was added with [`ros2 behavior set`](#ros2-behavior-set); `--entry-point` then names the tree. |
 | `--entry-point <string>` | Entry point to pass to the build handler (overrides entry point associated with `behavior` if given). |
 | `--node-manifest <string>` | Node manifest resource to pass to the build handler (overrides node manifest associated with `behavior` if given). |
-| `-e`, `--executor <string>` | Name of the executor node. The command uses it to apply `--blackboard`, `--tick-rate`, `--groot2-port`, `--state-change-logger` and `--logging` as parameters of that node before sending the goal. If omitted, the name is guessed from `action_name`. Pass an empty string to skip this step, e.g. for executors that don't offer these parameters. |
+| `-e`, `--executor <string>` | Name of the executor node. The command uses it to apply `--blackboard`, `--tick-rate`, `--groot2-port`, `--groot2-address`, `--state-change-logger` and `--logging` as parameters of that node before sending the goal. If omitted, the name is guessed from `action_name`. Pass an empty string to skip this step, e.g. for executors that don't offer these parameters. |
 | `--blackboard [key:=value ...]` | Blackboard variables to pass to the behavior tree. |
 | `--clear-blackboard` | Explicitly clean the blackboard before execution (flag). |
 | `--tick-rate <float>` | Tick rate for the behavior tree in seconds (keeps current if omitted). |
 | `--groot2-port <int>` | Port for Groot2 visualization (keeps current if omitted). |
+| `--groot2-address <string>` | Address Groot2 can connect to (keeps current if omitted). Use `"*"` to allow all other machines, but note that the connection isn't protected. |
 | `--state-change-logger <true/false>` | Enable/disable state change logger (keeps current if omitted). |
 | `--logging <level>` | Set logger level (keeps current if omitted). |
 

@@ -142,6 +142,36 @@ auto_apms_behavior_tree_register_trees(
 Visit the tutorial [Building Behavior Trees: Graphical Approach](../tutorial/building-behavior-trees.md#graphical-approach) for more information.
 :::
 
+## `auto_apms_behavior_tree_add_schema_test` {#add-schema-test}
+
+**Add a test that validates behavior tree files.**
+
+The test finds mistakes in the structure of the files as well as in the names and ports of the built-in nodes, without executing anything. All other nodes are accepted, but their attributes aren't checked. For them, wrong ports cause an error when the tree is created, and unknown attributes that start with `_` (for example `_onlyif` instead of `_onlyIf`) cause a warning. It requires `xmllint`, so add `<test_depend>libxml2-utils</test_depend>` to your `package.xml`.
+
+The schema is installed with AutoAPMS as `share/auto_apms_behavior_tree_core/behavior_tree.xsd`. You can also use it in an editor that supports XML schemas.
+
+### Signature
+
+```cmake
+auto_apms_behavior_tree_add_schema_test(<paths>...)
+```
+
+| Argument | Required/Optional | Description |
+| :--- | :---: | :--- |
+| `paths` | Required (Positional) | Behavior tree XML files to validate. Call this macro only once per package and pass all files. |
+
+### Example
+
+```cmake
+if(BUILD_TESTING)
+  find_package(auto_apms_behavior_tree REQUIRED)
+  auto_apms_behavior_tree_add_schema_test(
+    "path/to/my_behavior_tree.xml"
+    "path/to/another_behavior_tree.xml"
+  )
+endif()
+```
+
 ## `auto_apms_behavior_tree_register_build_handlers` {#register-build-handlers}
 
 **Add behavior build handler plugins to the resource index.**

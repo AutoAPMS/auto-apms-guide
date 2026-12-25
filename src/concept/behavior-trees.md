@@ -190,7 +190,7 @@ The node that halts its child decides whether the cycle is blocked in the meanti
 | **Main loop** | Blocked until then | Keeps running |
 | **Other branches of the tree** | Not ticked until then | Still ticked |
 | **Several running actions** | Canceled one after the other | Canceled at the same time |
-| **Used by** | The precondition `_while` | `While`, `Timeout`, `ReactiveSequence`, `ReactiveFallback`, `Parallel`, `WhileDoElse`, `Switch2` to `Switch6` and the behavior executor itself |
+| **Used by** | The precondition `_while` | `While`, `Timeout`, `ReactiveSequence`, `ReactiveFallback`, `Parallel`, `WhileDoElse`, `Switch2` to `Switch6`, `Finally` and the behavior executor itself |
 
 With `halt()`, a single tick may last up to three times the `request_timeout` of each action node that is canceled: the node waits for the response to the goal, for the response to the cancel request and for the result. This is only acceptable if nothing depends on the cycle being on time.
 
@@ -203,8 +203,22 @@ While one of these nodes is halting a child, it is `RUNNING` and doesn't tick it
 **Some nodes block nevertheless**, because they do their work while they are being halted. Avoid them above or within long-running tasks:
 
 - A node derived from `BT::ThreadedAction` waits until its thread is finished.
-- `Finally` ticks its cleanup for up to `halt_timeout_msec`.
-- `Finally` and `TryCatch` (with `catch_on_halt`) halt their cleanup right away if it isn't finished in time. If the cleanup is an action, they wait until it is canceled.
+- `TryCatch` (with `catch_on_halt`) ticks its cleanup only once and halts it if it isn't finished by then. If the cleanup is an action, it waits until the action is canceled. To clean up when a task is halted, use `Finally` instead.
+
+#### Cleaning Up
+
+Use `Finally` to clean up after a task, for example to release a tool. It runs its first child and then the second one, the cleanup, no matter whether the first child succeeds, fails or is halted:
+
+```xml
+<Finally>
+  <NavigateTo target="machine"/>
+  <ReleaseTool/>
+</Finally>
+```
+
+If `Finally` is halted, it first halts its first child and then ticks the cleanup until it is finished, while the main loop keeps running. So the cleanup may be a service or an action. This also applies if the behavior is terminated. By default, there is no time limit. With `halt_timeout_msec`, the cleanup is halted if it takes longer.
+
+This requires that the node which halts `Finally` uses `tryHalt()`. The precondition `_while` doesn't: the cleanup is then ticked only once, or the cycle is blocked for up to `halt_timeout_msec`. Also note that [`ros2 behavior run`](../reference/ros2behavior.md#ros2-behavior-run) waits for 3 seconds at most if you stop it with `Ctrl+C`.
 
 #### Halting a Child in Your Own Node
 

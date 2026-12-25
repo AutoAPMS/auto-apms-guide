@@ -86,7 +86,7 @@ Never empty the inbox or halt a tree node from a thread of your own. If two thre
 If your system must react in time, no node may delay this cycle. See [Behavior Trees in Real-Time Systems](./behavior-trees.md#behavior-trees-in-real-time-systems) for what to consider.
 
 ::: tip AutoAPMS replaces some nodes of BehaviorTree.CPP
-BehaviorTree.CPP's own `Timeout` breaks this rule, because it halts its child on a separate thread. `ReactiveSequence`, `ReactiveFallback`, `Parallel`, `WhileDoElse` and `Switch2` to `Switch6` stay on the thread, but they block it until a running child is halted. AutoAPMS replaces all of them with implementations that [halt without blocking](./behavior-trees.md#halting). Names, ports and results are the same, and you don't have to register anything.
+BehaviorTree.CPP's own `Timeout` breaks this rule, because it halts its child on a separate thread. `ReactiveSequence`, `ReactiveFallback`, `Parallel`, `WhileDoElse`, `Switch2` to `Switch6` and `Finally` stay on the thread, but they block it until a running child is halted. AutoAPMS replaces all of them with implementations that [halt without blocking](./behavior-trees.md#halting). Names, ports and results are the same, and you don't have to register anything.
 
 `Timeout` is only as precise as the tick interval.
 :::
@@ -402,6 +402,7 @@ allow_dynamic_blackboard: true
 build_handler_exclude_packages: '{}'
 node_exclude_packages: '{}'
 groot2_port: -1.0
+groot2_address: 127.0.0.1
 state_change_logger: false
 preload_behaviors: '{}'
 ```
@@ -416,5 +417,6 @@ preload_behaviors: '{}'
 | **build_handler_exclude_packages** | `string_array` (Read only) | List of package names to exclude when searching for behavior build handler plugins. |
 | **node_exclude_packages** | `string_array` (Read only) | List of package names to exclude when searching for behavior tree node plugins. |
 | **groot2_port** | `int` | Server port for the Groot2 publisher. `-1` means that it won't be created. |
+| **groot2_address** | `string` | Address the Groot2 publisher listens on. By default, only Groot2 on the same machine can connect. Set it to the address of a network interface, or to `*` for all of them, to allow other machines. The connection isn't protected: everyone who can connect may also change the results of nodes. |
 | **state_change_logger** | `bool` | Flag whether to allow the behavior tree state observer to write to rosout. |
 | **preload_behaviors** | `string_array` (Read only) | Behavior resource identities to [preload into the behavior library](#preloading-the-library) at startup, in this order. |
